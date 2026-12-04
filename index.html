@@ -32,6 +32,9 @@ h2{font-size:18px;font-weight:600;margin:0 0 4px}
 .chart .val{fill:var(--fg);font-variant-numeric:tabular-nums}
 .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap}
 .scroll{overflow-x:auto}
+.tl-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+#tl-range{flex:1;min-width:140px;accent-color:var(--blue)}
+.tl-data{font-variant-numeric:tabular-nums;font-weight:600;min-width:170px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
@@ -72,7 +75,12 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
 
   <section class="card">
     <h2>Total de Kits por unidade</h2>
-    <p class="sub">Da maior para a menor unidade.</p>
+    <p class="sub">Da maior para a menor unidade. Aperte ▶ para ver a evolução dia a dia, de 29/08/2026 até hoje, ou arraste a barra de datas.</p>
+    <div class="tl-ctl" id="tl-ctl">
+      <button type="button" class="btn" id="tl-play">▶ Reproduzir</button>
+      <input type="range" id="tl-range" min="0" value="0" aria-label="Data da linha do tempo">
+      <span class="tl-data" id="tl-data"></span>
+    </div>
     <div class="chart" id="grafico"></div>
   </section>
 
@@ -194,36 +202,106 @@ function render() {
   }
 }
 
-function grafico(rows) {
-  const el = document.getElementById('grafico'); el.replaceChildren();
-  if (!rows.length) { el.textContent = 'Nenhum atendimento neste período.'; return; }
+const TL = {frames: [], i: null, timer: null, xmax: 1};
+const dataBR = (iso) => iso ? iso.split('-').reverse().join('/') : '';
+const reduz = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tip = null;
+
+function desenha(rows, xmax, dur, sufixo) {
+  const el = document.getElementById('grafico');
+  if (!rows.length) { el.replaceChildren(); el.textContent = 'Nenhum atendimento neste período.'; tip = null; return; }
   const W = el.clientWidth || 600, bh = 26, H = rows.length * bh + 8;
-  const svg = d3.select(el).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Total de kits por unidade');
+  let svg = d3.select(el).select('svg');
+  if (svg.empty()) { el.replaceChildren(); svg = d3.select(el).append('svg').attr('role', 'img'); tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none'); }
+  svg.attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('aria-label', 'Total de kits por unidade');
   const probe = svg.append('g'); let lw = 0;
   rows.forEach((r) => { lw = Math.max(lw, probe.append('text').text(r.unidade).node().getComputedTextLength()); });
   probe.remove();
   const left = Math.min(lw + 10, W * 0.45), right = 44;
-  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).range([0, Math.max(10, W - left - right)]);
+  const x = d3.scaleLinear().domain([0, xmax || 1]).range([0, Math.max(10, W - left - right)]);
   const y = d3.scaleBand().domain(rows.map((r) => r.unidade)).range([4, H - 4]).padding(0.25);
-  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
-  const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.unidade)})`);
-  g.append('text').attr('x', left - 8).attr('y', y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.unidade);
-  g.append('rect').attr('x', left).attr('height', y.bandwidth()).attr('width', (r) => x(r.total)).attr('rx', 3).style('fill', '#1f5fa8');
-  g.append('text').attr('class', 'val').attr('x', (r) => left + x(r.total) + 6).attr('y', y.bandwidth() / 2).attr('dy', '0.35em').text((r) => fmt(r.total));
-  g.append('rect').attr('width', W).attr('height', y.bandwidth()).style('fill', 'transparent')
+  const g = svg.selectAll('g.r').data(rows, (r) => r.unidade).join((enter) => {
+    const n = enter.append('g').attr('class', 'r').attr('transform', (r) => `translate(0,${y(r.unidade)})`);
+    n.append('text').attr('class', 'lab').attr('text-anchor', 'end').attr('dy', '0.35em');
+    n.append('rect').attr('class', 'bar').attr('rx', 3).attr('x', left).attr('width', 0).style('fill', '#1f5fa8');
+    n.append('text').attr('class', 'val').attr('dy', '0.35em').attr('x', left + 6);
+    n.append('rect').attr('class', 'hit').style('fill', 'transparent');
+    return n;
+  });
+  const t = svg.transition().duration(dur).ease(d3.easeLinear);
+  g.transition(t).attr('transform', (r) => `translate(0,${y(r.unidade)})`);
+  g.select('.lab').attr('x', left - 8).attr('y', y.bandwidth() / 2).text((r) => r.unidade);
+  g.select('.bar').attr('x', left).attr('height', y.bandwidth()).transition(t).attr('width', (r) => x(r.total));
+  g.select('.val').attr('y', y.bandwidth() / 2).text((r) => fmt(r.total)).transition(t).attr('x', (r) => left + x(r.total) + 6);
+  g.select('.hit').attr('width', W).attr('height', y.bandwidth())
     .on('pointermove', (ev, r) => {
       const [mx, my] = d3.pointer(ev, el);
-      tip.style('display', null).text(`${r.unidade}: ${fmt(r.total)} alunos · ${fmt(r.turmas)} turmas`);
+      tip.style('display', null).text(`${r.unidade}: ${fmt(r.total)} alunos ${sufixo}`);
       tip.style('left', Math.max(0, Math.min(mx + 12, el.clientWidth - tip.node().offsetWidth)) + 'px').style('top', (my - 34) + 'px');
     })
     .on('pointerleave', () => tip.style('display', 'none'));
 }
 
+function montaFrames(diario) {
+  if (!diario.length) return [];
+  const datas = diario.map((r) => r.data).sort();
+  const unids = [...new Set(diario.map((r) => r.unidade))].sort();
+  const porDia = d3.rollup(diario, (v) => d3.sum(v, (r) => num(r.alunos)), (r) => r.data, (r) => r.unidade);
+  const acc = new Map(unids.map((u) => [u, 0]));
+  const frames = [];
+  for (let d = new Date(datas[0] + 'T12:00:00Z'); d <= new Date(datas[datas.length - 1] + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+    const k = d.toISOString().slice(0, 10), m = porDia.get(k);
+    for (const u of unids) if (m && m.get(u)) acc.set(u, acc.get(u) + m.get(u));
+    frames.push({data: k, rows: unids.map((u) => ({unidade: u, total: acc.get(u)})).sort((a, b) => b.total - a.total || a.unidade.localeCompare(b.unidade))});
+  }
+  return frames;
+}
+
+function quadro(anim) {
+  const f = TL.frames[TL.i];
+  document.getElementById('tl-range').value = String(TL.i);
+  setText('tl-data', `${dataBR(f.data)} · ${fmt(d3.sum(f.rows, (r) => r.total))} alunos`);
+  desenha(f.rows, TL.xmax, anim && !reduz() ? 170 : 0, `até ${dataBR(f.data)}`);
+}
+function parar() { if (TL.timer) { TL.timer.stop(); TL.timer = null; } setText('tl-play', '▶ Reproduzir'); }
+function tocar() {
+  setText('tl-play', '❚❚ Pausar');
+  TL.timer = d3.interval(() => { TL.i = Math.min(TL.i + 1, TL.frames.length - 1); quadro(true); if (TL.i >= TL.frames.length - 1) parar(); }, 180);
+}
+
+function grafico(uni) {
+  const ctl = document.getElementById('tl-ctl');
+  if (periodo === 'hoje' || !TL.frames.length) {
+    parar(); ctl.hidden = true;
+    desenha(uni, d3.max(uni, (r) => r.total), 0, 'hoje');
+    return;
+  }
+  ctl.hidden = false;
+  document.getElementById('tl-range').max = String(TL.frames.length - 1);
+  if (TL.i == null) TL.i = TL.frames.length - 1;
+  if (!TL.timer) quadro(false);
+}
+
+document.getElementById('tl-play').addEventListener('click', () => {
+  if (TL.timer) { parar(); return; }
+  if (TL.i >= TL.frames.length - 1) TL.i = 0;
+  tocar();
+});
+document.getElementById('tl-range').addEventListener('input', (e) => { parar(); TL.i = +e.target.value; quadro(false); });
+
 document.querySelectorAll('[data-periodo]').forEach((b) => b.addEventListener('click', () => { periodo = b.dataset.periodo; render(); }));
 document.getElementById('uni').addEventListener('change', (e) => { unidadeSel = e.target.value; render(); });
 window.addEventListener('resize', () => DATA.length && render());
 
-fetch('data.csv?v=' + Date.now()).then((r) => r.text()).then((t) => { DATA = d3.csvParse(t); render(); })
+Promise.all([
+  fetch('data.csv?v=' + Date.now()).then((r) => r.text()),
+  fetch('diario.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
+]).then(([t, td]) => {
+  DATA = d3.csvParse(t);
+  TL.frames = td ? montaFrames(d3.csvParse(td)) : [];
+  if (TL.frames.length) TL.xmax = d3.max(TL.frames[TL.frames.length - 1].rows, (r) => r.total);
+  render();
+})
   .catch(() => setText('periodo-rotulo', 'Não foi possível carregar os dados.'));
 </script>
 </body>

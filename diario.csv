@@ -1,0 +1,398 @@
+data,unidade,alunos
+2026-08-29,Bento Ribeiro,1
+2026-08-29,Cascadura,2
+2026-08-29,Nilopolis,2
+2026-08-31,Cascadura,2
+2026-08-31,Santa Cruz,2
+2026-08-31,Taquara,1
+2026-09-01,Nilopolis,1
+2026-09-01,Santa Cruz,1
+2026-09-02,Barra da Tijuca,1
+2026-09-02,Santa Cruz,2
+2026-09-03,Bento Ribeiro,3
+2026-09-03,Campo Grande,1
+2026-09-03,Marica,1
+2026-09-04,Freguesia,1
+2026-09-08,Taquara,3
+2026-09-09,Campo Grande,2
+2026-09-09,Marica,3
+2026-09-10,Freguesia,1
+2026-09-10,Marica,2
+2026-09-10,Nilopolis,1
+2026-09-10,Santa Cruz,1
+2026-09-11,Cascadura,1
+2026-09-11,Marica,1
+2026-09-12,Cascadura,2
+2026-09-12,Nilopolis,1
+2026-09-14,Bento Ribeiro,1
+2026-09-14,Marica,5
+2026-09-14,Nilopolis,1
+2026-09-14,Santa Cruz,1
+2026-09-14,Taquara,1
+2026-09-15,Nilopolis,1
+2026-09-15,Santa Cruz,1
+2026-09-15,Taquara,1
+2026-09-16,Cascadura,1
+2026-09-16,Marica,2
+2026-09-16,Santa Cruz,2
+2026-09-18,Bento Ribeiro,1
+2026-09-18,Cascadura,1
+2026-09-18,Ilha do Governador,1
+2026-09-18,Nilopolis,1
+2026-09-21,Freguesia,1
+2026-09-21,Madureira,1
+2026-09-21,Marica,1
+2026-09-21,Recreio,1
+2026-09-21,Seropedica,2
+2026-09-22,Ilha do Governador,2
+2026-09-22,Madureira,1
+2026-09-22,Marica,1
+2026-09-22,Santa Cruz,2
+2026-09-22,Taquara,1
+2026-09-23,Santa Cruz,1
+2026-09-24,Marica,2
+2026-09-24,Nilopolis,3
+2026-09-24,Recreio,1
+2026-09-25,Campo Grande,1
+2026-09-25,Nilopolis,1
+2026-09-25,Recreio,1
+2026-09-25,Santa Cruz,1
+2026-09-26,Bento Ribeiro,1
+2026-09-26,Marica,1
+2026-09-28,Bento Ribeiro,1
+2026-09-28,Campo Grande,1
+2026-09-28,Nilopolis,2
+2026-09-28,Recreio,3
+2026-09-28,Santa Cruz,1
+2026-09-29,Bento Ribeiro,2
+2026-09-29,Cascadura,2
+2026-09-29,Ilha do Governador,1
+2026-09-29,Nilopolis,1
+2026-09-29,Taquara,2
+2026-09-30,Barra da Tijuca,1
+2026-09-30,Cascadura,1
+2026-09-30,Nilopolis,1
+2026-09-30,Santa Cruz,2
+2026-10-01,Cascadura,1
+2026-10-01,Marica,2
+2026-10-01,Nilopolis,1
+2026-10-01,Taquara,3
+2026-10-02,Bento Ribeiro,1
+2026-10-02,Freguesia,1
+2026-10-02,Santa Cruz,1
+2026-10-02,Taquara,1
+2026-10-05,Cascadura,3
+2026-10-05,Madureira,1
+2026-10-05,Marica,1
+2026-10-05,Santa Cruz,1
+2026-10-06,Cascadura,1
+2026-10-06,Nilopolis,2
+2026-10-07,Marica,1
+2026-10-07,Nilopolis,1
+2026-10-08,Bento Ribeiro,1
+2026-10-08,Campo Grande,2
+2026-10-08,Cascadura,1
+2026-10-08,Freguesia,2
+2026-10-08,Marica,1
+2026-10-08,Santa Cruz,1
+2026-10-09,Bento Ribeiro,2
+2026-10-09,Cascadura,1
+2026-10-09,Nilopolis,1
+2026-10-13,Campo Grande,1
+2026-10-13,Ilha do Governador,1
+2026-10-13,Nilopolis,1
+2026-10-13,Recreio,1
+2026-10-13,Santa Cruz,2
+2026-10-14,Bento Ribeiro,1
+2026-10-14,Cascadura,1
+2026-10-16,Cascadura,1
+2026-10-16,Marica,1
+2026-10-16,Recreio,2
+2026-10-16,Santa Cruz,2
+2026-10-17,Barra da Tijuca,2
+2026-10-17,Cascadura,2
+2026-10-19,Bento Ribeiro,2
+2026-10-19,Cascadura,3
+2026-10-19,Freguesia,1
+2026-10-19,Ilha do Governador,2
+2026-10-19,Madureira,1
+2026-10-19,Taquara,1
+2026-10-20,Nilopolis,2
+2026-10-20,Taquara,2
+2026-10-21,Cascadura,2
+2026-10-21,Nilopolis,1
+2026-10-21,Recreio,1
+2026-10-21,Seropedica,1
+2026-10-22,Cascadura,1
+2026-10-22,Madureira,1
+2026-10-23,Campo Grande,1
+2026-10-26,Cascadura,1
+2026-10-26,Freguesia,2
+2026-10-26,Marica,1
+2026-10-26,Santa Cruz,1
+2026-10-27,Cascadura,1
+2026-10-27,Marica,2
+2026-10-27,Nilopolis,2
+2026-10-28,Bento Ribeiro,1
+2026-10-28,Santa Cruz,1
+2026-10-28,Taquara,1
+2026-10-29,Cascadura,1
+2026-10-29,Marica,2
+2026-10-29,Nilopolis,1
+2026-10-29,Santa Cruz,1
+2026-10-29,Seropedica,1
+2026-10-30,Bento Ribeiro,2
+2026-10-30,Campo Grande,2
+2026-10-30,Cascadura,4
+2026-10-30,Nilopolis,3
+2026-10-30,Santa Cruz,2
+2026-10-30,Seropedica,2
+2026-11-03,Bento Ribeiro,4
+2026-11-03,Cascadura,1
+2026-11-03,Madureira,1
+2026-11-03,Marica,1
+2026-11-03,Nilopolis,3
+2026-11-03,Recreio,2
+2026-11-03,Santa Cruz,3
+2026-11-03,Taquara,1
+2026-11-04,Bento Ribeiro,1
+2026-11-04,Campo Grande,1
+2026-11-04,Cascadura,1
+2026-11-04,Marica,1
+2026-11-04,Nilopolis,4
+2026-11-05,Barra da Tijuca,1
+2026-11-05,Cascadura,2
+2026-11-05,Freguesia,2
+2026-11-05,Marica,6
+2026-11-05,Nilopolis,2
+2026-11-05,Santa Cruz,2
+2026-11-05,Taquara,1
+2026-11-06,Bento Ribeiro,2
+2026-11-06,Campo Grande,1
+2026-11-06,Cascadura,6
+2026-11-06,Ilha do Governador,2
+2026-11-06,Madureira,2
+2026-11-06,Marica,1
+2026-11-06,Nilopolis,4
+2026-11-06,Recreio,3
+2026-11-06,Santa Cruz,2
+2026-11-06,Taquara,2
+2026-11-07,Bento Ribeiro,1
+2026-11-07,Cascadura,1
+2026-11-07,Madureira,1
+2026-11-07,Marica,1
+2026-11-07,Nilopolis,1
+2026-11-07,Nova Iguaçu,1
+2026-11-07,Santa Cruz,1
+2026-11-07,Taquara,2
+2026-11-09,Bento Ribeiro,3
+2026-11-09,Campo Grande,3
+2026-11-09,Cascadura,5
+2026-11-09,Freguesia,2
+2026-11-09,Ilha do Governador,1
+2026-11-09,Madureira,1
+2026-11-09,Marica,2
+2026-11-09,Nilopolis,2
+2026-11-09,Nova Iguaçu,1
+2026-11-09,Recreio,2
+2026-11-09,Seropedica,1
+2026-11-10,Barra da Tijuca,1
+2026-11-10,Bento Ribeiro,1
+2026-11-10,Campo Grande,2
+2026-11-10,Marica,8
+2026-11-10,Nilopolis,4
+2026-11-10,Nova Iguaçu,3
+2026-11-10,Santa Cruz,2
+2026-11-10,Seropedica,1
+2026-11-11,Bento Ribeiro,3
+2026-11-11,Cascadura,1
+2026-11-11,Freguesia,1
+2026-11-11,Marica,2
+2026-11-11,Nova Iguaçu,4
+2026-11-11,Santa Cruz,1
+2026-11-12,Barra da Tijuca,1
+2026-11-12,Bento Ribeiro,4
+2026-11-12,Campo Grande,2
+2026-11-12,Cascadura,2
+2026-11-12,Marica,2
+2026-11-12,Nilopolis,1
+2026-11-12,Santa Cruz,1
+2026-11-12,Seropedica,1
+2026-11-12,Taquara,1
+2026-11-13,Barra da Tijuca,1
+2026-11-13,Bento Ribeiro,1
+2026-11-13,Campo Grande,1
+2026-11-13,Cascadura,4
+2026-11-13,Freguesia,1
+2026-11-13,Madureira,3
+2026-11-13,Marica,1
+2026-11-13,Nilopolis,2
+2026-11-13,Nova Iguaçu,1
+2026-11-13,Taquara,1
+2026-11-14,Campo Grande,1
+2026-11-14,Cascadura,2
+2026-11-16,Bento Ribeiro,5
+2026-11-16,Cascadura,3
+2026-11-16,Madureira,1
+2026-11-16,Marica,6
+2026-11-16,Nilopolis,5
+2026-11-16,Recreio,1
+2026-11-16,Santa Cruz,2
+2026-11-16,Taquara,1
+2026-11-17,Campo Grande,1
+2026-11-17,Freguesia,2
+2026-11-17,Madureira,1
+2026-11-17,Marica,8
+2026-11-17,Nilopolis,2
+2026-11-17,Nova Iguaçu,2
+2026-11-17,Santa Cruz,1
+2026-11-17,Taquara,1
+2026-11-18,Bento Ribeiro,3
+2026-11-18,Campo Grande,1
+2026-11-18,Cascadura,4
+2026-11-18,Madureira,1
+2026-11-18,Marica,6
+2026-11-18,Nilopolis,2
+2026-11-18,Taquara,1
+2026-11-19,Bento Ribeiro,2
+2026-11-19,Campo Grande,7
+2026-11-19,Cascadura,5
+2026-11-19,Marica,3
+2026-11-19,Nilopolis,6
+2026-11-19,Recreio,2
+2026-11-19,Santa Cruz,4
+2026-11-19,Seropedica,1
+2026-11-19,Taquara,3
+2026-11-23,Barra da Tijuca,2
+2026-11-23,Bento Ribeiro,2
+2026-11-23,Campo Grande,3
+2026-11-23,Cascadura,5
+2026-11-23,Freguesia,1
+2026-11-23,Marica,4
+2026-11-23,Nova Iguaçu,1
+2026-11-23,Santa Cruz,2
+2026-11-23,Taquara,1
+2026-11-24,Bento Ribeiro,4
+2026-11-24,Campo Grande,1
+2026-11-24,Cascadura,5
+2026-11-24,Ilha do Governador,2
+2026-11-24,Madureira,2
+2026-11-24,Marica,1
+2026-11-24,Nilopolis,4
+2026-11-24,Santa Cruz,5
+2026-11-24,Seropedica,4
+2026-11-24,Taquara,3
+2026-11-25,Bento Ribeiro,1
+2026-11-25,Cascadura,5
+2026-11-25,Freguesia,1
+2026-11-25,Ilha do Governador,2
+2026-11-25,Madureira,2
+2026-11-25,Marica,2
+2026-11-25,Nilopolis,7
+2026-11-25,Nova Iguaçu,1
+2026-11-25,Santa Cruz,2
+2026-11-25,Taquara,4
+2026-11-26,Barra da Tijuca,1
+2026-11-26,Bento Ribeiro,1
+2026-11-26,Campo Grande,3
+2026-11-26,Cascadura,2
+2026-11-26,Freguesia,1
+2026-11-26,Madureira,3
+2026-11-26,Marica,7
+2026-11-26,Nilopolis,3
+2026-11-26,Nova Iguaçu,1
+2026-11-26,Recreio,1
+2026-11-26,Santa Cruz,5
+2026-11-26,Taquara,3
+2026-11-27,Barra da Tijuca,1
+2026-11-27,Bento Ribeiro,5
+2026-11-27,Cascadura,11
+2026-11-27,Freguesia,6
+2026-11-27,Ilha do Governador,1
+2026-11-27,Madureira,2
+2026-11-27,Marica,12
+2026-11-27,Nilopolis,9
+2026-11-27,Recreio,1
+2026-11-27,Santa Cruz,2
+2026-11-27,Taquara,6
+2026-11-28,Bento Ribeiro,2
+2026-11-28,Campo Grande,4
+2026-11-28,Cascadura,1
+2026-11-28,Freguesia,2
+2026-11-28,Ilha do Governador,1
+2026-11-28,Marica,3
+2026-11-28,Nilopolis,2
+2026-11-28,Nova Iguaçu,2
+2026-11-28,Recreio,2
+2026-11-28,Santa Cruz,4
+2026-11-28,Seropedica,2
+2026-11-28,Taquara,2
+2026-11-30,Barra da Tijuca,2
+2026-11-30,Bento Ribeiro,13
+2026-11-30,Campo Grande,10
+2026-11-30,Cascadura,17
+2026-11-30,Freguesia,5
+2026-11-30,Ilha do Governador,1
+2026-11-30,Madureira,6
+2026-11-30,Marica,11
+2026-11-30,Nilopolis,12
+2026-11-30,Nova Iguaçu,4
+2026-11-30,Recreio,9
+2026-11-30,Santa Cruz,11
+2026-11-30,Seropedica,2
+2026-11-30,Taquara,4
+2026-12-01,Barra da Tijuca,3
+2026-12-01,Bento Ribeiro,13
+2026-12-01,Campo Grande,11
+2026-12-01,Cascadura,16
+2026-12-01,Freguesia,13
+2026-12-01,Ilha do Governador,5
+2026-12-01,Madureira,5
+2026-12-01,Marica,18
+2026-12-01,Nilopolis,19
+2026-12-01,Nova Iguaçu,2
+2026-12-01,Recreio,6
+2026-12-01,Santa Cruz,22
+2026-12-01,Seropedica,3
+2026-12-01,Taquara,4
+2026-12-02,Barra da Tijuca,6
+2026-12-02,Bento Ribeiro,7
+2026-12-02,Campo Grande,7
+2026-12-02,Cascadura,25
+2026-12-02,Freguesia,8
+2026-12-02,Ilha do Governador,4
+2026-12-02,Madureira,13
+2026-12-02,Marica,27
+2026-12-02,Nilopolis,15
+2026-12-02,Nova Iguaçu,1
+2026-12-02,Recreio,5
+2026-12-02,Santa Cruz,16
+2026-12-02,Seropedica,1
+2026-12-02,Taquara,5
+2026-12-03,Bento Ribeiro,14
+2026-12-03,Campo Grande,7
+2026-12-03,Cascadura,26
+2026-12-03,Freguesia,7
+2026-12-03,Ilha do Governador,3
+2026-12-03,Madureira,5
+2026-12-03,Marica,18
+2026-12-03,Nilopolis,12
+2026-12-03,Nova Iguaçu,6
+2026-12-03,Recreio,10
+2026-12-03,Santa Cruz,20
+2026-12-03,Seropedica,2
+2026-12-03,Taquara,16
+2026-12-04,Barra da Tijuca,6
+2026-12-04,Bento Ribeiro,37
+2026-12-04,Campo Grande,33
+2026-12-04,Cascadura,30
+2026-12-04,Freguesia,12
+2026-12-04,Ilha do Governador,6
+2026-12-04,Madureira,11
+2026-12-04,Marica,37
+2026-12-04,Nilopolis,23
+2026-12-04,Nova Iguaçu,5
+2026-12-04,Recreio,8
+2026-12-04,Santa Cruz,23
+2026-12-04,Seropedica,5
+2026-12-04,Taquara,15
