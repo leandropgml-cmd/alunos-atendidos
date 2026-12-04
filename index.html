@@ -22,6 +22,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .btn{cursor:pointer;font:inherit;font-weight:600;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:8px 18px;border-radius:var(--radius)}
 .btn:hover{color:var(--fg)}
+.btn-atualizar{margin-left:auto;text-decoration:none;color:var(--blue);border-color:var(--blue)}
 .btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .note{font-size:13px;color:var(--muted)}
 h2{font-size:18px;font-weight:600;margin:0 0 4px}
@@ -71,6 +72,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <button type="button" class="btn" data-periodo="completo" aria-pressed="true">Período completo</button>
     <button type="button" class="btn" data-periodo="hoje" aria-pressed="false">Hoje</button>
     <span class="note" id="periodo-rotulo">—</span>
+    <a class="btn btn-atualizar" href="https://github.com/leandropgml-cmd/alunos-atendidos/actions/workflows/atualiza.yml" target="_blank" rel="noopener noreferrer" title="Abre o GitHub: clique em Run workflow e, depois de 1 a 2 minutos, recarregue esta página">↻ Atualizar dados</a>
   </div>
 
   <section class="card">

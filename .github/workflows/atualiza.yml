@@ -1,9 +1,7 @@
 name: Atualiza dados da API SMCE
 
 on:
-  schedule:
-    - cron: '17 * * * *'   # de hora em hora, aos 17 minutos (UTC)
-  workflow_dispatch: {}
+  workflow_dispatch: {}   # só roda quando alguém clica em "Run workflow" (botão "Atualizar dados" do site)
 
 permissions:
   contents: write
