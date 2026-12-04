@@ -1,0 +1,129 @@
+"""Atualiza data.csv e diario.csv a partir da API SMCE SAS.
+
+Roda no GitHub Actions (ver .github/workflows/atualiza.yml). Só lê a API.
+Grava apenas contagens por turma e por dia, sem nomes de alunos.
+"""
+import csv
+import datetime as dt
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+from zoneinfo import ZoneInfo
+
+BASE = 'https://www.bolsae.com.br/api-sas/smce.php'
+INICIO = dt.date(2026, 8, 29)
+TZ = ZoneInfo('America/Sao_Paulo')
+
+NIVEL = {'0': 'Educação Infantil', '1': 'Ensino Fundamental', '2': 'Ensino Médio'}
+INFANTIL = {'1': 'Maternal I', '2': 'Maternal II', '3': 'Pré I', '4': 'Pré II'}
+
+
+class Tabela(HTMLParser):
+    """Coleta as linhas da tabela de alunos (células th/td de cada tr)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.linhas, self._linha, self._cel = [], None, None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'tr':
+            self._linha = []
+        elif tag in ('td', 'th') and self._linha is not None:
+            self._cel = []
+
+    def handle_endtag(self, tag):
+        if tag in ('td', 'th') and self._cel is not None:
+            self._linha.append(''.join(self._cel).strip())
+            self._cel = None
+        elif tag == 'tr' and self._linha is not None:
+            if len(self._linha) >= 6 and self._linha[0] != 'Unidade':
+                self.linhas.append(self._linha)
+            self._linha = None
+
+    def handle_data(self, data):
+        if self._cel is not None:
+            self._cel.append(data)
+
+
+def consulta(d1, d2, tentativas=3):
+    url = f'{BASE}?opt=Dat&consultaD1={d1:%Y-%m-%d}&consultaD2={d2:%Y-%m-%d}'
+    for n in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (painel alunos-atendidos)'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                html = r.read().decode('utf-8', 'replace')
+            p = Tabela()
+            p.feed(html)
+            return p.linhas
+        except Exception as e:  # noqa: BLE001
+            if n == tentativas - 1:
+                raise
+            print(f'erro em {url}: {e}; tentando de novo', file=sys.stderr)
+            time.sleep(5)
+
+
+def nome_unidade(u):
+    return u.split('-')[0].strip()
+
+
+def nome_serie(g, s):
+    if s == '0':
+        return 'Série não informada'
+    if g == '0':
+        return INFANTIL.get(s, 'Infantil ' + s)
+    if g == '1':
+        return s + 'º ano'
+    return s + 'ª série EM'
+
+
+def main():
+    agora = dt.datetime.now(TZ)
+    hoje = agora.date()
+    todos = consulta(INICIO, hoje)
+    do_dia = consulta(hoje, hoje)
+    if not todos:
+        sys.exit('API não retornou alunos; nada foi alterado.')
+
+    # data.csv: alunos por turma (período completo e só hoje)
+    agg = {}
+    for linhas, col in ((todos, 0), (do_dia, 1)):
+        for r in linhas:
+            k = (r[0], r[2], r[3], r[4], r[5])
+            agg.setdefault(k, [0, 0])[col] += 1
+    stamp = agora.strftime('%d/%m/%Y %H:%M')
+    rows = []
+    for (u, g, s, t, tu), (n, h) in agg.items():
+        i = u.find('-')
+        rows.append([u[:i].strip(), u[i + 1:].strip(), NIVEL.get(g, 'Outro'), int(g) * 10 + int(s or 0),
+                     nome_serie(g, s), t, tu or 'Não informado', n, h, stamp])
+    rows.sort(key=lambda x: (x[0], x[3], x[5]))
+    with open('data.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['unidade', 'parceiro', 'nivel', 'ordem_serie', 'serie', 'turma', 'turno', 'alunos', 'alunos_hoje', 'atualizado_em'])
+        w.writerows(rows)
+
+    # diario.csv: alunos por dia e unidade, do início até hoje
+    dias = [INICIO + dt.timedelta(days=i) for i in range((hoje - INICIO).days + 1)]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        por_dia = list(ex.map(lambda d: consulta(d, d), dias))
+    diario = []
+    for d, linhas in zip(dias, por_dia):
+        cont = {}
+        for r in linhas:
+            u = nome_unidade(r[0])
+            cont[u] = cont.get(u, 0) + 1
+        for u in sorted(cont):
+            diario.append([d.isoformat(), u, cont[u]])
+    with open('diario.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['data', 'unidade', 'alunos'])
+        w.writerows(diario)
+
+    print(f'{stamp}: {len(todos)} alunos no período, {len(do_dia)} hoje, '
+          f'{sum(r[2] for r in diario)} na soma diária')
+
+
+if __name__ == '__main__':
+    main()
