@@ -106,6 +106,20 @@ def main():
         w.writerow(['unidade', 'parceiro', 'nivel', 'ordem_serie', 'serie', 'turma', 'turno', 'alunos', 'alunos_hoje', 'atualizado_em'])
         w.writerows(rows)
 
+    # inconsistencias.csv: turmas vazias ou com código diferente de 5 dígitos (sem nomes)
+    inc = {}
+    for r in todos:
+        t = r[4]
+        if not (t.isdigit() and len(t) == 5):
+            k = (nome_unidade(r[0]), r[2] or '—', r[3] or '—', t or '—', r[5] or 'Não informado',
+                 'Sem turma' if not t.isdigit() else f'Turma com {len(t)} dígitos')
+            inc[k] = inc.get(k, 0) + 1
+    with open('inconsistencias.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['unidade', 'grau', 'serie', 'turma', 'turno', 'problema', 'alunos'])
+        for k in sorted(inc):
+            w.writerow([*k, inc[k]])
+
     # diario.csv: alunos por dia e unidade, do início até hoje
     dias = [INICIO + dt.timedelta(days=i) for i in range((hoje - INICIO).days + 1)]
     with ThreadPoolExecutor(max_workers=3) as ex:

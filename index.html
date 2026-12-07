@@ -115,6 +115,16 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     </form>
   </div>
 
+  <section class="card" id="inconsistencias">
+    <h2>Alunos sem turma ou com turma inválida</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Unidade</th><th>Grau</th><th>Série</th><th>Turma</th><th class="tl">Turno</th><th class="tl">Problema</th><th>Alunos</th></tr></thead>
+        <tbody id="tab-inc"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Total de Kits por unidade</h2>
     <p class="sub">Da maior para a menor unidade. Aperte ▶ para ver a evolução dia a dia, de 29/08/2026 até hoje, ou arraste a barra de datas.</p>
@@ -324,6 +334,17 @@ function grafico(uni) {
   if (!TL.timer) quadro(false);
 }
 
+function inconsistencias(rows) {
+  const tb = document.getElementById('tab-inc'); tb.replaceChildren();
+  if (!rows.length) { const c = tb.insertRow().insertCell(); c.colSpan = 7; c.className = 'tl'; c.textContent = 'Nenhum aluno sem turma ou com turma inválida.'; return; }
+  for (const r of rows) {
+    const tr = tb.insertRow();
+    for (const [k, left] of [['unidade', 1], ['grau', 0], ['serie', 0], ['turma', 0], ['turno', 1], ['problema', 1], ['alunos', 0]]) {
+      const c = tr.insertCell(); c.textContent = r[k] ?? ''; if (left) c.className = 'tl';
+    }
+  }
+}
+
 document.getElementById('tl-play').addEventListener('click', () => {
   if (TL.timer) { parar(); return; }
   if (TL.i >= TL.frames.length - 1) TL.i = 0;
@@ -337,8 +358,10 @@ window.addEventListener('resize', () => DATA.length && render());
 
 Promise.all([
   fetch('data.csv?v=' + Date.now()).then((r) => r.text()),
-  fetch('diario.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
-]).then(([t, td]) => {
+  fetch('diario.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+  fetch('inconsistencias.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
+]).then(([t, td, ti]) => {
+  inconsistencias(ti ? d3.csvParse(ti) : []);
   DATA = d3.csvParse(t);
   TL.frames = td ? montaFrames(d3.csvParse(td)) : [];
   if (TL.frames.length) TL.xmax = d3.max(TL.frames[TL.frames.length - 1].rows, (r) => r.total);
