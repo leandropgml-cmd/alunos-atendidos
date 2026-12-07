@@ -14,7 +14,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 .logo{height:56px;width:auto;max-width:100%;background:#fff;border-radius:8px;padding:4px 8px}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;margin:0}
 @keyframes gira{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: no-preference){.logo.girando{animation:gira 1.6s linear infinite}}
+.ico{display:inline-block;margin-right:6px}
+@media (prefers-reduced-motion: no-preference){.ico.girando{animation:gira 1.2s linear infinite}}
 .lede{margin:10px 0 0;color:var(--muted)}
 .lede b{color:var(--fg);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
@@ -131,7 +132,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <h2>Total de Kits por unidade</h2>
     <p class="sub">Da maior para a menor unidade. Aperte ▶ para ver a evolução dia a dia, de 29/08/2026 até hoje, ou arraste a barra de datas.</p>
     <div class="tl-ctl" id="tl-ctl">
-      <button type="button" class="btn" id="tl-play">▶ Reproduzir</button>
+      <button type="button" class="btn" id="tl-play"><span class="ico" id="tl-ico" aria-hidden="true">▶</span><span id="tl-lab">Reproduzir</span></button>
       <input type="range" id="tl-range" min="0" value="0" aria-label="Data da linha do tempo">
       <span class="tl-data" id="tl-data"></span>
     </div>
@@ -317,10 +318,10 @@ function quadro(anim) {
   setText('tl-data', `${dataBR(f.data)} · ${fmt(d3.sum(f.rows, (r) => r.total))} alunos`);
   desenha(f.rows, TL.xmax, anim && !reduz() ? 170 : 0, `até ${dataBR(f.data)}`);
 }
-const gira = (on) => document.querySelectorAll('.logo').forEach((img) => img.classList.toggle('girando', on));
-function parar() { if (TL.timer) { TL.timer.stop(); TL.timer = null; } setText('tl-play', '▶ Reproduzir'); gira(false); }
+const gira = (on) => document.getElementById('tl-ico').classList.toggle('girando', on);
+function parar() { if (TL.timer) { TL.timer.stop(); TL.timer = null; } setText('tl-lab', 'Reproduzir'); gira(false); }
 function tocar() {
-  setText('tl-play', '❚❚ Pausar');
+  setText('tl-lab', 'Pausar');
   gira(true);
   TL.timer = d3.interval(() => { TL.i = Math.min(TL.i + 1, TL.frames.length - 1); quadro(true); if (TL.i >= TL.frames.length - 1) parar(); }, 180);
 }
