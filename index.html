@@ -347,6 +347,7 @@ function grafico(uni) {
 }
 
 function inconsistencias(rows) {
+  document.getElementById('inconsistencias').hidden = !rows.length;
   const tb = document.getElementById('tab-inc'); tb.replaceChildren();
   if (!rows.length) { const c = tb.insertRow().insertCell(); c.colSpan = 7; c.className = 'tl'; c.textContent = 'Nenhum aluno sem turma ou com turma inválida.'; return; }
   for (const r of rows) {
