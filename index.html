@@ -30,7 +30,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .perm{position:relative}
 .perm-top{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
 .perm-item{display:flex;justify-content:space-between;gap:8px}
-.perm-top .perm-item:nth-child(odd){border-right:1px solid var(--line);padding-right:16px;margin-right:-8px}
+.perm-top{grid-template-rows:repeat(3,auto);grid-auto-flow:column}
+.perm-top .perm-item:nth-child(-n+3){border-right:1px solid var(--line);padding-right:16px;margin-right:-8px}
 .perm-item b{color:var(--fg);font-variant-numeric:tabular-nums}
 .perm-todos{display:none;position:absolute;left:-1px;right:-1px;top:calc(100% - 6px);z-index:5;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:14px 20px}
 .perm:hover .perm-todos,.perm:focus-within .perm-todos{display:block}
