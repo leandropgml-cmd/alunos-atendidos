@@ -115,7 +115,6 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
   <div class="actions">
     <button type="button" class="btn" data-periodo="completo" aria-pressed="true">Período completo</button>
     <button type="button" class="btn" data-periodo="hoje" aria-pressed="false">Hoje</button>
-    <span class="note" id="periodo-rotulo">—</span>
     <span class="atu-wrap"><span class="note" id="atu-status" role="status"></span>
     <button type="button" class="btn btn-atualizar" id="btn-atualizar">↻ Atualizar dados</button></span>
   </div>
@@ -218,7 +217,8 @@ function render() {
   document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.periodo === periodo)));
   const at = DATA[0] ? String(DATA[0].atualizado_em || '') : '';
   const [dia, hora] = at.split(' ');
-  setText('periodo-rotulo', at ? (periodo === 'hoje' ? `Somente atendimentos de hoje (${dia}) · atualizado às ${hora || ''}` : `De 29/08/2026 até hoje (${dia}) · atualizado às ${hora || ''}`) : '—');
+  setText('btn-atualizar', at ? `↻ Atualizado em ${dia} às ${hora || ''}` : '↻ Atualizar dados');
+  document.getElementById('btn-atualizar').title = 'Clique para ler a API de novo e atualizar os dados';
 
   const rs = linhas();
   const uni = porUnidade(rs);
@@ -412,7 +412,7 @@ Promise.all([
   if (TL.frames.length) TL.xmax = d3.max(TL.frames[TL.frames.length - 1].rows, (r) => r.total);
   render();
 })
-  .catch(() => setText('periodo-rotulo', 'Não foi possível carregar os dados.'));
+  .catch(() => setText('atu-status', 'Não foi possível carregar os dados.'));
 
 // ===== Botão Atualizar dados: dispara o GitHub Actions direto do site =====
 {
