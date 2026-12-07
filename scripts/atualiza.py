@@ -108,8 +108,15 @@ def main():
 
     # diario.csv: alunos por dia e unidade, do início até hoje
     dias = [INICIO + dt.timedelta(days=i) for i in range((hoje - INICIO).days + 1)]
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         por_dia = list(ex.map(lambda d: consulta(d, d), dias))
+    por_dia[-1] = do_dia
+    if sum(len(x) for x in por_dia) != len(todos):
+        # a API às vezes devolve páginas incompletas sob carga: refaz um dia por vez
+        print('soma diária diferente do total; refazendo dia a dia', file=sys.stderr)
+        por_dia = [consulta(d, d) for d in dias[:-1]] + [do_dia]
+    if sum(len(x) for x in por_dia) != len(todos):
+        print(f'aviso: soma diária {sum(len(x) for x in por_dia)} != total {len(todos)}', file=sys.stderr)
     diario = []
     for d, linhas in zip(dias, por_dia):
         cont = {}
