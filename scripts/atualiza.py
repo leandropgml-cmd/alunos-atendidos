@@ -115,6 +115,20 @@ def main():
         w.writerow(['unidade', 'parceiro', 'nivel', 'ordem_serie', 'serie', 'turma', 'turno', 'alunos', 'alunos_hoje', 'atualizado_em', 'novos', 'novos_hoje'])
         w.writerows(rows)
 
+    # permanencia.csv: alunos por tempo de permanência (3º e 4º dígitos da matrícula: 27 = 0 anos, 26 = 1 ano...)
+    perm = {}
+    for linhas, col in ((todos, 0), (do_dia, 1)):
+        for r in linhas:
+            cod = r[1].split('-')[0].strip()[2:4]
+            if not (len(cod) == 2 and cod.isdigit()):
+                continue
+            perm.setdefault(cod, [0, 0])[col] += 1
+    with open('permanencia.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['codigo', 'anos', 'alunos', 'alunos_hoje'])
+        for cod in sorted(perm, reverse=True):
+            w.writerow([cod, max(0, 27 - int(cod)), *perm[cod]])
+
     # inconsistencias.csv: turmas vazias ou com código diferente de 5 dígitos (sem nomes)
     inc = {}
     for r in todos:
