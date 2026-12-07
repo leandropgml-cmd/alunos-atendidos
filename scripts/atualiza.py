@@ -69,6 +69,8 @@ def nome_unidade(u):
 
 
 def nome_serie(g, s):
+    if not g or not s:
+        return 'Série não informada'
     if s == '0':
         return 'Série não informada'
     if g == '0':
@@ -96,7 +98,7 @@ def main():
     rows = []
     for (u, g, s, t, tu), (n, h) in agg.items():
         i = u.find('-')
-        rows.append([u[:i].strip(), u[i + 1:].strip(), NIVEL.get(g, 'Outro'), int(g) * 10 + int(s or 0),
+        rows.append([u[:i].strip(), u[i + 1:].strip(), NIVEL.get(g, 'Outro'), int(g or 0) * 10 + int(s or 0),
                      nome_serie(g, s), t, tu or 'Não informado', n, h, stamp])
     rows.sort(key=lambda x: (x[0], x[3], x[5]))
     with open('data.csv', 'w', newline='', encoding='utf-8') as f:
