@@ -27,6 +27,13 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .kpi-label{font-size:13px;color:var(--muted)}
 .kpi-val{font-family:Georgia,serif;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
+.perm{position:relative}
+.perm-top{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
+.perm-item{display:flex;justify-content:space-between;gap:8px}
+.perm-item b{color:var(--fg);font-variant-numeric:tabular-nums}
+.perm-todos{display:none;position:absolute;left:-1px;right:-1px;top:calc(100% - 6px);z-index:5;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:14px 20px}
+.perm:hover .perm-todos,.perm:focus-within .perm-todos{display:block}
+.perm-lista{display:grid;grid-template-columns:1fr;gap:3px;margin-top:6px;font-size:13px;color:var(--muted)}
 .kpi-split{display:flex;gap:18px;margin-top:8px;font-size:13px;color:var(--muted)}
 .kpi-split b{color:var(--fg);font-variant-numeric:tabular-nums}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
@@ -93,7 +100,11 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
 
   <section class="kpis">
     <div class="card"><div class="kpi-label">Alunos atendidos</div><div class="kpi-val" id="kpi-alunos">—</div><div class="kpi-split"><span>Novos <b id="kpi-novos">—</b></span><span>Renovados <b id="kpi-renovados">—</b></span></div></div>
-    <div class="card"><div class="kpi-label">Unidades</div><div class="kpi-val" id="kpi-unidades">—</div></div>
+    <div class="card perm" id="permanencia" tabindex="0">
+      <div class="kpi-label">Tempo de permanência</div>
+      <div class="perm-top" id="perm-top"></div>
+      <div class="perm-todos"><div class="kpi-label">Todos os tempos de permanência</div><div class="perm-lista" id="perm-todos"></div></div>
+    </div>
     <div class="card"><div class="kpi-label">Turmas</div><div class="kpi-val" id="kpi-turmas">—</div></div>
   </section>
 
@@ -211,7 +222,8 @@ function render() {
   setText('kpi-alunos', fmt(total)); setText('lede-total', fmt(total));
   const novos = d3.sum(rs, (r) => num(periodo === 'hoje' ? r.novos_hoje : r.novos));
   setText('kpi-novos', fmt(novos)); setText('kpi-renovados', fmt(total - novos));
-  setText('kpi-unidades', fmt(uni.length)); setText('lede-unid', fmt(uni.length));
+  setText('lede-unid', fmt(uni.length));
+  permanencia();
   setText('kpi-turmas', fmt(rs.length));
   setText('lede-top', uni[0] ? uni[0].unidade : '—'); setText('lede-topn', uni[0] ? fmt(uni[0].total) : '—');
 
@@ -350,6 +362,17 @@ function grafico(uni) {
   if (!TL.timer) quadro(false);
 }
 
+let PERM = [];
+const anosTxt = (n) => (+n === 1 ? '1 ano' : `${n} anos`);
+function permanencia() {
+  const col = periodo === 'hoje' ? 'alunos_hoje' : 'alunos';
+  const linhas = PERM.map((r) => ({anos: num(r.anos), n: num(r[col])})).filter((r) => r.n > 0);
+  const item = (r) => { const d = document.createElement('div'); d.className = 'perm-item'; const s = document.createElement('span'); s.textContent = anosTxt(r.anos); const b = document.createElement('b'); b.textContent = fmt(r.n); d.append(s, b); return d; };
+  const top = [...linhas].sort((a, b) => b.n - a.n || a.anos - b.anos).slice(0, 6).sort((a, b) => a.anos - b.anos);
+  document.getElementById('perm-top').replaceChildren(...(top.length ? top.map(item) : [Object.assign(document.createElement('span'), {textContent: '—'})]));
+  document.getElementById('perm-todos').replaceChildren(...[...linhas].sort((a, b) => a.anos - b.anos).map(item));
+}
+
 function inconsistencias(rows) {
   document.getElementById('inconsistencias').hidden = !rows.length;
   const tb = document.getElementById('tab-inc'); tb.replaceChildren();
@@ -376,8 +399,10 @@ window.addEventListener('resize', () => DATA.length && render());
 Promise.all([
   fetch('data.csv?v=' + Date.now()).then((r) => r.text()),
   fetch('diario.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => ''),
-  fetch('inconsistencias.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
-]).then(([t, td, ti]) => {
+  fetch('inconsistencias.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+  fetch('permanencia.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
+]).then(([t, td, ti, tp]) => {
+  PERM = tp ? d3.csvParse(tp) : [];
   inconsistencias(ti ? d3.csvParse(ti) : []);
   DATA = d3.csvParse(t);
   TL.frames = td ? montaFrames(d3.csvParse(td)) : [];
