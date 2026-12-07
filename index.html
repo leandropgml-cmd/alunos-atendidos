@@ -173,7 +173,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <h2>Alunos por unidade e segmento</h2>
     <div class="scroll">
       <table>
-        <thead><tr><th>Unidade</th><th>Ed. Infantil</th><th>Fundamental</th><th>Médio</th><th>Turmas</th><th>Total</th></tr></thead>
+        <thead><tr><th>Unidade</th><th>Ed. Infantil</th><th>Fundamental I</th><th>Fundamental II</th><th>Médio</th><th>Turmas</th><th>Total</th></tr></thead>
         <tbody id="tab-unidades"></tbody>
       </table>
     </div>
@@ -206,8 +206,8 @@ function linhas() {
 function porUnidade(rs) {
   const m = new Map();
   for (const r of rs) {
-    const u = m.get(r.unidade) || {unidade: r.unidade, infantil: 0, fundamental: 0, medio: 0, turmas: 0, total: 0};
-    if (r.nivel === 'Educação Infantil') u.infantil += r.q; else if (r.nivel === 'Ensino Médio') u.medio += r.q; else u.fundamental += r.q;
+    const u = m.get(r.unidade) || {unidade: r.unidade, infantil: 0, fund1: 0, fund2: 0, medio: 0, turmas: 0, total: 0};
+    if (r.nivel === 'Educação Infantil') u.infantil += r.q; else if (r.nivel === 'Ensino Médio') u.medio += r.q; else if (num(r.ordem_serie) % 10 >= 6) u.fund2 += r.q; else u.fund1 += r.q;
     u.turmas += 1; u.total += r.q; m.set(r.unidade, u);
   }
   return [...m.values()].sort((a, b) => b.total - a.total || a.unidade.localeCompare(b.unidade));
@@ -235,12 +235,12 @@ function render() {
 
   // tabela por unidade
   const tb = document.getElementById('tab-unidades'); tb.replaceChildren();
-  const t = {unidade: 'Total geral', infantil: 0, fundamental: 0, medio: 0, turmas: 0, total: 0};
-  for (const u of uni) for (const k of ['infantil','fundamental','medio','turmas','total']) t[k] += u[k];
+  const t = {unidade: 'Total geral', infantil: 0, fund1: 0, fund2: 0, medio: 0, turmas: 0, total: 0};
+  for (const u of uni) for (const k of ['infantil','fund1','fund2','medio','turmas','total']) t[k] += u[k];
   for (const r of [...uni, t]) {
     const tr = tb.insertRow(); if (r === t) tr.className = 'total';
     tr.insertCell().textContent = r.unidade;
-    for (const k of ['infantil','fundamental','medio','turmas','total']) { const c = tr.insertCell(); c.textContent = fmt(r[k]); if (!r[k]) c.className = 'zero'; }
+    for (const k of ['infantil','fund1','fund2','medio','turmas','total']) { const c = tr.insertCell(); c.textContent = fmt(r[k]); if (!r[k]) c.className = 'zero'; }
   }
 
   // matriz série x unidade
