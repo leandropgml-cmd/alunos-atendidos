@@ -44,6 +44,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .btn{cursor:pointer;font:inherit;font-weight:600;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:8px 18px;border-radius:var(--radius)}
 .btn:hover{color:var(--fg)}
+.btn-ult{cursor:default;color:var(--blue);border-color:var(--blue)}
+.btn-ult:hover{color:var(--blue)}
 .btn-atualizar{margin-left:auto;text-decoration:none;color:var(--blue);border-color:var(--blue)}
 .atu-wrap{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .atu-wrap .btn-atualizar{margin-left:0}
@@ -115,6 +117,8 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
   <div class="actions">
     <button type="button" class="btn" data-periodo="completo" aria-pressed="true">Período completo</button>
     <button type="button" class="btn" data-periodo="hoje" aria-pressed="false">Hoje</button>
+    <span class="btn btn-ult" id="ult-atualizacao">—</span>
+    <span class="note" id="periodo-rotulo">—</span>
     <span class="atu-wrap"><span class="note" id="atu-status" role="status"></span>
     <button type="button" class="btn btn-atualizar" id="btn-atualizar">↻ Atualizar dados</button></span>
   </div>
@@ -217,8 +221,8 @@ function render() {
   document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.periodo === periodo)));
   const at = DATA[0] ? String(DATA[0].atualizado_em || '') : '';
   const [dia, hora] = at.split(' ');
-  setText('btn-atualizar', at ? `↻ Atualizado em ${dia} às ${hora || ''}` : '↻ Atualizar dados');
-  document.getElementById('btn-atualizar').title = 'Clique para ler a API de novo e atualizar os dados';
+  setText('periodo-rotulo', at ? (periodo === 'hoje' ? `Somente atendimentos de hoje (${dia}) · atualizado às ${hora || ''}` : `De 29/08/2026 até hoje (${dia}) · atualizado às ${hora || ''}`) : '—');
+  setText('ult-atualizacao', at ? `Atualizado em ${dia} às ${hora || ''}` : '—');
 
   const rs = linhas();
   const uni = porUnidade(rs);
@@ -412,7 +416,7 @@ Promise.all([
   if (TL.frames.length) TL.xmax = d3.max(TL.frames[TL.frames.length - 1].rows, (r) => r.total);
   render();
 })
-  .catch(() => setText('atu-status', 'Não foi possível carregar os dados.'));
+  .catch(() => setText('periodo-rotulo', 'Não foi possível carregar os dados.'));
 
 // ===== Botão Atualizar dados: dispara o GitHub Actions direto do site =====
 {
