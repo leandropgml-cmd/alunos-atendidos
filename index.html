@@ -179,17 +179,6 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     </div>
   </section>
 
-  <section class="card">
-    <h2>Turmas vinculadas a cada série</h2>
-    <div class="filter"><label for="uni">Unidade</label><select id="uni"></select></div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Unidade</th><th class="tl">Série</th><th>Turma</th><th class="tl">Turno</th><th>Alunos</th></tr></thead>
-        <tbody id="tab-turmas"></tbody>
-      </table>
-    </div>
-    <p class="note">Grau 0 = Educação Infantil (séries 1 a 4 lidas como Maternal I, Maternal II, Pré I e Pré II), grau 1 = Fundamental, grau 2 = Médio. Fonte: API SMCE SAS.</p>
-  </section>
 </div>
 
 <script>
@@ -263,23 +252,6 @@ function render() {
     tr.insertCell().textContent = fmt(r.total);
   }
 
-  // filtro e turmas
-  const sel = document.getElementById('uni');
-  const lista = [...new Set(DATA.map((r) => r.unidade))].sort((a, b) => a.localeCompare(b));
-  sel.replaceChildren(new Option('Todas as unidades', ''), ...lista.map((n) => new Option(n, n)));
-  sel.value = unidadeSel;
-  const tt = document.getElementById('tab-turmas'); tt.replaceChildren();
-  const turmas = rs.filter((r) => !unidadeSel || r.unidade === unidadeSel)
-    .sort((a, b) => a.unidade.localeCompare(b.unidade) || num(a.ordem_serie) - num(b.ordem_serie) || String(a.turma).localeCompare(String(b.turma)));
-  if (!turmas.length) { const c = tt.insertRow().insertCell(); c.colSpan = 5; c.className = 'tl'; c.textContent = 'Nenhum atendimento neste período.'; }
-  for (const r of turmas) {
-    const tr = tt.insertRow();
-    tr.insertCell().textContent = r.unidade;
-    const s = tr.insertCell(); s.textContent = r.serie; s.className = 'tl';
-    tr.insertCell().textContent = r.turma;
-    const tu = tr.insertCell(); tu.textContent = r.turno; tu.className = 'tl';
-    tr.insertCell().textContent = fmt(r.q);
-  }
 }
 
 const TL = {frames: [], i: null, timer: null, xmax: 1};
@@ -397,7 +369,6 @@ document.getElementById('tl-play').addEventListener('click', () => {
 document.getElementById('tl-range').addEventListener('input', (e) => { parar(); TL.i = +e.target.value; quadro(false); });
 
 document.querySelectorAll('[data-periodo]').forEach((b) => b.addEventListener('click', () => { periodo = b.dataset.periodo; render(); }));
-document.getElementById('uni').addEventListener('change', (e) => { unidadeSel = e.target.value; render(); });
 window.addEventListener('resize', () => DATA.length && render());
 
 Promise.all([
