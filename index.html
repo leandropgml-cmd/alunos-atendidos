@@ -23,6 +23,20 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .btn{cursor:pointer;font:inherit;font-weight:600;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:8px 18px;border-radius:var(--radius)}
 .btn:hover{color:var(--fg)}
 .btn-atualizar{margin-left:auto;text-decoration:none;color:var(--blue);border-color:var(--blue)}
+.atu-wrap{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.atu-wrap .btn-atualizar{margin-left:0}
+.btn-atualizar[disabled]{opacity:.6;cursor:wait}
+.tk-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(11,37,64,.45)}
+.tk-modal[hidden]{display:none}
+.tk-box{width:100%;max-width:470px;max-height:92vh;overflow:auto;background:var(--panel);color:var(--fg);border-radius:var(--radius);padding:24px;display:grid;gap:10px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.tk-steps{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.tk-steps a{color:var(--blue)}
+.tk-box label{font-size:13px;color:var(--muted)}
+.tk-box input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+.tk-err{margin:0;min-height:18px;color:#c0392b;font-size:14px}
+.tk-act{display:flex;justify-content:flex-end;gap:10px}
+.tk-ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.tk-ok:hover{color:#fff}
 .btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .note{font-size:13px;color:var(--muted)}
 h2{font-size:18px;font-weight:600;margin:0 0 4px}
@@ -72,7 +86,28 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <button type="button" class="btn" data-periodo="completo" aria-pressed="true">Período completo</button>
     <button type="button" class="btn" data-periodo="hoje" aria-pressed="false">Hoje</button>
     <span class="note" id="periodo-rotulo">—</span>
-    <a class="btn btn-atualizar" href="https://github.com/leandropgml-cmd/alunos-atendidos/actions/workflows/atualiza.yml" target="_blank" rel="noopener noreferrer" title="Abre o GitHub: clique em Run workflow e, depois de 1 a 2 minutos, recarregue esta página">↻ Atualizar dados</a>
+    <span class="atu-wrap"><span class="note" id="atu-status" role="status"></span>
+    <button type="button" class="btn btn-atualizar" id="btn-atualizar">↻ Atualizar dados</button></span>
+  </div>
+
+  <div class="tk-modal" id="tk-modal" hidden>
+    <form class="tk-box" id="tk-form" autocomplete="off">
+      <h2>Ativar o botão Atualizar dados</h2>
+      <p class="sub">Para o botão disparar a atualização direto daqui, este navegador precisa de uma chave de acesso do GitHub (token). Ela fica guardada só neste navegador.</p>
+      <ol class="tk-steps">
+        <li>Abra <a href="https://github.com/settings/personal-access-tokens/new?name=Atualizar%20Alunos%20Atendidos&amp;target_name=leandropgml-cmd&amp;expires_in=365&amp;actions=write" target="_blank" rel="noopener noreferrer">a página de criar token no GitHub</a>.</li>
+        <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> → <b>alunos-atendidos</b>.</li>
+        <li>Em <b>Permissions</b> → <b>Actions</b>, escolha <b>Read and write</b>. Não marque mais nada.</li>
+        <li>Clique em <b>Generate token</b>, copie e cole abaixo.</li>
+      </ol>
+      <label for="tk-in">Token do GitHub</label>
+      <input id="tk-in" type="password" placeholder="github_pat_...">
+      <p class="tk-err" id="tk-err" role="alert"></p>
+      <div class="tk-act">
+        <button type="button" class="btn" id="tk-cancel">Cancelar</button>
+        <button type="submit" class="btn tk-ok">Salvar e atualizar</button>
+      </div>
+    </form>
   </div>
 
   <section class="card">
@@ -305,6 +340,75 @@ Promise.all([
   render();
 })
   .catch(() => setText('periodo-rotulo', 'Não foi possível carregar os dados.'));
+
+// ===== Botão Atualizar dados: dispara o GitHub Actions direto do site =====
+{
+  const REPO = 'leandropgml-cmd/alunos-atendidos', WF = 'atualiza.yml', TKEY = 'aa-gh-token';
+  const API = 'https://api.github.com/repos/' + REPO;
+  const btn = document.getElementById('btn-atualizar'), st = document.getElementById('atu-status');
+  const modal = document.getElementById('tk-modal'), tin = document.getElementById('tk-in'), terr = document.getElementById('tk-err');
+  const getTk = () => { try { return localStorage.getItem(TKEY) || ''; } catch (e) { return ''; } };
+  const setTk = (v) => { try { v ? localStorage.setItem(TKEY, v) : localStorage.removeItem(TKEY); } catch (e) {} };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gh = (path, opt = {}) => fetch(API + path, { ...opt, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + getTk(), 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+  const status = (t) => { st.textContent = t; };
+
+  function pedeToken(msg) {
+    terr.textContent = msg || ''; tin.value = ''; modal.hidden = false; tin.focus();
+  }
+  document.getElementById('tk-cancel').addEventListener('click', () => { modal.hidden = true; });
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+  document.getElementById('tk-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = tin.value.trim();
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { terr.textContent = 'Isso não parece um token do GitHub (começa com github_pat_).'; return; }
+    setTk(v); modal.hidden = true; atualizar();
+  });
+
+  async function atualizar() {
+    if (!getTk()) { pedeToken(); return; }
+    btn.disabled = true;
+    const inicio = Date.now() - 5000;
+    try {
+      status('Iniciando…');
+      const r = await gh('/actions/workflows/' + WF + '/dispatches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }) });
+      if (r.status === 401 || r.status === 403 || r.status === 404) { setTk(''); btn.disabled = false; status(''); pedeToken('O token não foi aceito (expirado ou sem permissão de Actions). Gere outro.'); return; }
+      if (r.status !== 204) throw new Error('HTTP ' + r.status);
+      // espera a execução aparecer e terminar
+      let run = null;
+      for (let i = 0; i < 120; i++) {
+        await sleep(5000);
+        const j = await (await gh('/actions/workflows/' + WF + '/runs?event=workflow_dispatch&per_page=5')).json();
+        run = (j.workflow_runs || []).find((x) => Date.parse(x.created_at) >= inicio) || run;
+        if (!run) { status('Na fila do GitHub…'); continue; }
+        if (run.status !== 'completed') { status('Lendo a API… (' + Math.round((Date.now() - inicio) / 1000) + 's)'); continue; }
+        break;
+      }
+      if (!run || run.status !== 'completed') throw new Error('demorou demais');
+      if (run.conclusion !== 'success') throw new Error('a atualização falhou no GitHub');
+      // espera o site publicar o data.csv novo
+      status('Publicando…');
+      const antes = await (await fetch('data.csv?v=' + Date.now(), { cache: 'no-store' })).text();
+      let mudou = false;
+      for (let i = 0; i < 36; i++) {
+        await sleep(5000);
+        const t = await (await fetch('data.csv?v=' + Date.now(), { cache: 'no-store' })).text();
+        if (t !== antes) { mudou = true; break; }
+        const pj = await (await gh('/actions/runs?per_page=3')).json().catch(() => ({}));
+        const dep = (pj.workflow_runs || []).find((x) => x.name === 'pages-build-deployment' && Date.parse(x.created_at) >= Date.parse(run.created_at));
+        if (!dep && i > 6) break;          // nenhuma publicação nova: os dados não mudaram
+        if (dep && dep.status === 'completed' && i > 2) { mudou = true; break; }
+      }
+      status(mudou ? 'Dados atualizados. Recarregando…' : 'Já estava atualizado.');
+      await sleep(1200);
+      location.reload();
+    } catch (e) {
+      status('Não deu certo: ' + e.message + '.');
+      btn.disabled = false;
+    }
+  }
+  btn.addEventListener('click', atualizar);
+}
 </script>
 </body>
 </html>
