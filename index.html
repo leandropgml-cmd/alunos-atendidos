@@ -27,6 +27,9 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .kpi-label{font-size:13px;color:var(--muted)}
 .kpi-val{font-family:Georgia,serif;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi-duo{display:grid;grid-template-columns:1fr 1fr}
+.kpi-duo > div:first-child{border-right:1px solid var(--line);padding-right:14px}
+.kpi-duo > div:last-child{padding-left:14px}
 .perm{position:relative}
 .perm-top{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
 .perm-item{display:flex;justify-content:space-between;gap:8px}
@@ -107,7 +110,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
       <div class="perm-top" id="perm-top"></div>
       <div class="perm-todos"><div class="kpi-label">Todos os tempos de permanência</div><div class="perm-lista" id="perm-todos"></div></div>
     </div>
-    <div class="card"><div class="kpi-label">Turmas</div><div class="kpi-val" id="kpi-turmas">—</div></div>
+    <div class="card kpi-duo"><div><div class="kpi-label">Unidades</div><div class="kpi-val" id="kpi-unidades">—</div></div><div><div class="kpi-label">Turmas</div><div class="kpi-val" id="kpi-turmas">—</div></div></div>
   </section>
 
   <div class="actions">
@@ -224,7 +227,7 @@ function render() {
   setText('kpi-alunos', fmt(total)); setText('lede-total', fmt(total));
   const novos = d3.sum(rs, (r) => num(periodo === 'hoje' ? r.novos_hoje : r.novos));
   setText('kpi-novos', fmt(novos)); setText('kpi-renovados', fmt(total - novos));
-  setText('lede-unid', fmt(uni.length));
+  setText('lede-unid', fmt(uni.length)); setText('kpi-unidades', fmt(uni.length));
   permanencia();
   setText('kpi-turmas', fmt(rs.length));
   setText('lede-top', uni[0] ? uni[0].unidade : '—'); setText('lede-topn', uni[0] ? fmt(uni[0].total) : '—');
