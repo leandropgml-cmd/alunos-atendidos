@@ -27,6 +27,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:30px;ma
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .kpi-label{font-size:13px;color:var(--muted)}
 .kpi-val{font-family:Georgia,serif;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi-split{display:flex;gap:18px;margin-top:8px;font-size:13px;color:var(--muted)}
+.kpi-split b{color:var(--fg);font-variant-numeric:tabular-nums}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .btn{cursor:pointer;font:inherit;font-weight:600;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:8px 18px;border-radius:var(--radius)}
 .btn:hover{color:var(--fg)}
@@ -90,7 +92,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
   </header>
 
   <section class="kpis">
-    <div class="card"><div class="kpi-label">Alunos atendidos</div><div class="kpi-val" id="kpi-alunos">—</div></div>
+    <div class="card"><div class="kpi-label">Alunos atendidos</div><div class="kpi-val" id="kpi-alunos">—</div><div class="kpi-split"><span>Novos <b id="kpi-novos">—</b></span><span>Renovados <b id="kpi-renovados">—</b></span></div></div>
     <div class="card"><div class="kpi-label">Unidades</div><div class="kpi-val" id="kpi-unidades">—</div></div>
     <div class="card"><div class="kpi-label">Turmas</div><div class="kpi-val" id="kpi-turmas">—</div></div>
   </section>
@@ -207,6 +209,8 @@ function render() {
   const uni = porUnidade(rs);
   const total = d3.sum(rs, (r) => r.q);
   setText('kpi-alunos', fmt(total)); setText('lede-total', fmt(total));
+  const novos = d3.sum(rs, (r) => num(periodo === 'hoje' ? r.novos_hoje : r.novos));
+  setText('kpi-novos', fmt(novos)); setText('kpi-renovados', fmt(total - novos));
   setText('kpi-unidades', fmt(uni.length)); setText('lede-unid', fmt(uni.length));
   setText('kpi-turmas', fmt(rs.length));
   setText('lede-top', uni[0] ? uni[0].unidade : '—'); setText('lede-topn', uni[0] ? fmt(uni[0].total) : '—');

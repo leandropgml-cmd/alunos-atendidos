@@ -64,6 +64,12 @@ def consulta(d1, d2, tentativas=3):
             time.sleep(5)
 
 
+def eh_novo(matricula_nome):
+    """Aluno novo: 3º e 4º dígitos da matrícula são 2 e 7 (ex.: 102700250)."""
+    mat = matricula_nome.split('-')[0].strip()
+    return mat[2:4] == '27'
+
+
 def nome_unidade(u):
     return u.split('-')[0].strip()
 
@@ -93,17 +99,20 @@ def main():
     for linhas, col in ((todos, 0), (do_dia, 1)):
         for r in linhas:
             k = (r[0], r[2], r[3], r[4], r[5])
-            agg.setdefault(k, [0, 0])[col] += 1
+            v = agg.setdefault(k, [0, 0, 0, 0])
+            v[col] += 1
+            if eh_novo(r[1]):
+                v[col + 2] += 1
     stamp = agora.strftime('%d/%m/%Y %H:%M')
     rows = []
-    for (u, g, s, t, tu), (n, h) in agg.items():
+    for (u, g, s, t, tu), (n, h, nv, nvh) in agg.items():
         i = u.find('-')
         rows.append([u[:i].strip(), u[i + 1:].strip(), NIVEL.get(g, 'Outro'), int(g or 0) * 10 + int(s or 0),
-                     nome_serie(g, s), t, tu or 'Não informado', n, h, stamp])
+                     nome_serie(g, s), t, tu or 'Não informado', n, h, stamp, nv, nvh])
     rows.sort(key=lambda x: (x[0], x[3], x[5]))
     with open('data.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['unidade', 'parceiro', 'nivel', 'ordem_serie', 'serie', 'turma', 'turno', 'alunos', 'alunos_hoje', 'atualizado_em'])
+        w.writerow(['unidade', 'parceiro', 'nivel', 'ordem_serie', 'serie', 'turma', 'turno', 'alunos', 'alunos_hoje', 'atualizado_em', 'novos', 'novos_hoje'])
         w.writerows(rows)
 
     # inconsistencias.csv: turmas vazias ou com código diferente de 5 dígitos (sem nomes)
