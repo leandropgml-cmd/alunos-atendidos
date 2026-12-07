@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alunos Atendidos</title>
+<title>Alunos Atendidos API-SAS</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 :root{--fg:#1d2433;--muted:#6b7280;--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--blue:#1f5fa8;--radius:10px}
@@ -76,7 +76,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
   <header>
     <div class="brand">
       <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino – 60 anos">
-      <h1>Alunos Atendidos</h1>
+      <h1>Alunos Atendidos API-SAS</h1>
     </div>
     <p class="lede"><b id="lede-total">—</b> alunos atendidos em <b id="lede-unid">—</b> unidades. A maior é <b id="lede-top">—</b>, com <b id="lede-topn">—</b> alunos.</p>
   </header>
@@ -130,7 +130,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <h2>Alunos por série em cada unidade</h2>
     <p class="sub">Cada linha é uma série; cada coluna, uma unidade.</p>
     <div class="matrix"><table id="matriz"></table></div>
-    <p class="note">BT Barra da Tijuca · BR Bento Ribeiro · CG Campo Grande · CD Cascadura · FR Freguesia · IG Ilha do Governador · MD Madureira · MC Maricá · NI Nilópolis · NG Nova Iguaçu · RB Recreio · SC Santa Cruz · SP Seropédica · TQ Taquara</p>
+    <p class="note">BT Barra da Tijuca · BR Bento Ribeiro · CG Campo Grande · CD Cascadura · FG Freguesia · IG Ilha do Governador · MD Madureira · MC Maricá · NI Nilópolis · NG Nova Iguaçu · RB Recreio · SC Santa Cruz · SP Seropédica · TQ Taquara</p>
   </section>
 
   <section class="card" id="tabela-unidade">
@@ -157,7 +157,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
 </div>
 
 <script>
-const SIGLA = {'Barra da Tijuca':'BT','Bento Ribeiro':'BR','Campo Grande':'CG','Cascadura':'CD','Freguesia':'FR','Ilha do Governador':'IG','Madureira':'MD','Marica':'MC','Nilopolis':'NI','Nova Iguaçu':'NG','Recreio':'RB','Santa Cruz':'SC','Seropedica':'SP','Taquara':'TQ'};
+const SIGLA = {'Barra da Tijuca':'BT','Bento Ribeiro':'BR','Campo Grande':'CG','Cascadura':'CD','Freguesia':'FG','Ilha do Governador':'IG','Madureira':'MD','Marica':'MC','Nilopolis':'NI','Nova Iguaçu':'NG','Recreio':'RB','Santa Cruz':'SC','Seropedica':'SP','Taquara':'TQ'};
 const fmt = (v) => (+v || 0).toLocaleString('pt-BR');
 const num = (v) => +v || 0;
 let DATA = [], periodo = 'completo', unidadeSel = '';
