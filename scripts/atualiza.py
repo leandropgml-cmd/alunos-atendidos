@@ -129,17 +129,19 @@ def main():
         for cod in sorted(perm, reverse=True):
             w.writerow([cod, max(0, 27 - int(cod)), *perm[cod]])
 
-    # inconsistencias.csv: alunos sem turma ou com turma diferente de 5 dígitos (só matrícula, sem nome)
+    # inconsistencias.csv: alunos sem turma ou com turma diferente de 5 dígitos (matrícula e só o primeiro nome)
     inc = []
     for r in todos:
         t = r[4]
         if not (t.isdigit() and len(t) == 5):
-            inc.append([nome_unidade(r[0]), r[1].split('-')[0].strip(), r[2] or '—', r[3] or '—', t or '—',
+            nome = r[1].split('-', 1)[1].strip() if '-' in r[1] else ''
+            primeiro = nome.split()[0].capitalize() if nome else '—'
+            inc.append([nome_unidade(r[0]), r[1].split('-')[0].strip(), primeiro, r[2] or '—', r[3] or '—', t or '—',
                         r[5] or 'Não informado', 'Sem turma' if not t.isdigit() else f'Turma com {len(t)} dígitos'])
     inc.sort()
     with open('inconsistencias.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['unidade', 'matricula', 'grau', 'serie', 'turma', 'turno', 'problema'])
+        w.writerow(['unidade', 'matricula', 'primeiro_nome', 'grau', 'serie', 'turma', 'turno', 'problema'])
         w.writerows(inc)
 
     # diario.csv: alunos por dia e unidade, do início até hoje

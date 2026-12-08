@@ -146,7 +146,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <h2>Alunos sem turma ou com turma inválida</h2>
     <div class="scroll">
       <table>
-        <thead><tr><th>Unidade</th><th class="tl">Matrícula</th><th>Grau</th><th>Série</th><th>Turma</th><th class="tl">Turno</th><th class="tl">Problema</th></tr></thead>
+        <thead><tr><th>Unidade</th><th class="tl">Matrícula</th><th class="tl">Primeiro nome</th><th>Grau</th><th>Série</th><th>Turma</th><th class="tl">Turno</th><th class="tl">Problema</th></tr></thead>
         <tbody id="tab-inc"></tbody>
       </table>
     </div>
@@ -352,10 +352,10 @@ function permanencia() {
 function inconsistencias(rows) {
   document.getElementById('inconsistencias').hidden = !rows.length;
   const tb = document.getElementById('tab-inc'); tb.replaceChildren();
-  if (!rows.length) { const c = tb.insertRow().insertCell(); c.colSpan = 7; c.className = 'tl'; c.textContent = 'Nenhum aluno sem turma ou com turma inválida.'; return; }
+  if (!rows.length) { const c = tb.insertRow().insertCell(); c.colSpan = 8; c.className = 'tl'; c.textContent = 'Nenhum aluno sem turma ou com turma inválida.'; return; }
   for (const r of rows) {
     const tr = tb.insertRow();
-    for (const [k, left] of [['unidade', 1], ['matricula', 1], ['grau', 0], ['serie', 0], ['turma', 0], ['turno', 1], ['problema', 1]]) {
+    for (const [k, left] of [['unidade', 1], ['matricula', 1], ['primeiro_nome', 1], ['grau', 0], ['serie', 0], ['turma', 0], ['turno', 1], ['problema', 1]]) {
       const c = tr.insertCell(); c.textContent = r[k] ?? ''; if (left) c.className = 'tl';
     }
   }
