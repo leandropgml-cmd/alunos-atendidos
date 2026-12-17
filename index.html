@@ -262,15 +262,16 @@ function render() {
   const linhasL = [...ser.values()].sort((a, b) => a.ordem - b.ordem);
   for (const r of linhasL) { const g = grupo(r.ordem); const s = g === 1 ? sub1 : g === 2 ? sub2 : null; if (!s) continue; for (const n of unids) s[n] = (s[n] || 0) + (r[n] || 0); s.total += r.total; }
   const totL = {serie: 'Total geral', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
+  const unidsL = [...unids].sort((x, y) => (SIGLA[x] || x).localeCompare(SIGLA[y] || y));
   const headL = ml.createTHead().insertRow();
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
-  thL('Série'); unids.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total');
+  thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total');
   const bodyL = ml.createTBody();
   const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
   for (const r of ordemL) {
     const tr = bodyL.insertRow(); if (r.tipo === 'sub') tr.className = 'sub-row'; if (r.tipo === 'total') tr.className = 'total-geral';
     tr.insertCell().textContent = r.serie;
-    for (const n of unids) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
+    for (const n of unidsL) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
     tr.insertCell().textContent = fmt(r.total);
   }
 
