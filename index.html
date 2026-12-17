@@ -262,7 +262,9 @@ function render() {
   const linhasL = [...ser.values()].sort((a, b) => a.ordem - b.ordem);
   for (const r of linhasL) { const g = grupo(r.ordem); const s = g === 1 ? sub1 : g === 2 ? sub2 : null; if (!s) continue; for (const n of unids) s[n] = (s[n] || 0) + (r[n] || 0); s.total += r.total; }
   const totL = {serie: 'Total geral', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
-  const unidsL = [...unids].sort((x, y) => (SIGLA[x] || x).localeCompare(SIGLA[y] || y));
+  const ORDEM_L = ['BT', 'BR', 'CG', 'CD', 'FG', 'IG', 'MD', 'MC', 'NI', 'NG', 'RB', 'SC', 'SP', 'TQ'];
+  const posL = (n) => { const i = ORDEM_L.indexOf(SIGLA[n]); return i < 0 ? 99 : i; };
+  const unidsL = [...unids].sort((x, y) => posL(x) - posL(y) || x.localeCompare(y));
   const headL = ml.createTHead().insertRow();
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
   thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total');
