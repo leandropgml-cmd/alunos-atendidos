@@ -169,12 +169,6 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <h2>Livros vendidos por série em cada unidade</h2>
     <p class="sub">Livros didáticos (um kit por aluno). Cada linha é uma série; cada coluna, uma unidade.</p>
     <div class="matrix"><table id="matriz-livros" class="livros"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Alunos por série em cada unidade</h2>
-    <p class="sub">Cada linha é uma série; cada coluna, uma unidade.</p>
-    <div class="matrix"><table id="matriz"></table></div>
     <p class="note">BT Barra da Tijuca · BR Bento Ribeiro · CG Campo Grande · CD Cascadura · FG Freguesia · IG Ilha do Governador · MD Madureira · MC Maricá · NI Nilópolis · NG Nova Iguaçu · RB Recreio · SC Santa Cruz · SP Seropédica · TQ Taquara</p>
   </section>
 
@@ -242,7 +236,7 @@ function render() {
   }
 
   // matriz série x unidade
-  const mt = document.getElementById('matriz'); mt.replaceChildren();
+  const mt = document.getElementById('matriz') || document.createElement('table'); mt.replaceChildren();
   const unids = uni.map((u) => u.unidade);
   const ser = new Map();
   for (const r of rs) {
