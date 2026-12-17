@@ -84,6 +84,9 @@ th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 th{font-size:12px;color:var(--muted);font-weight:600}
 tr.total td{font-weight:700;border-top:2px solid var(--line)}
+.livros tr.sub-row td{font-weight:700;background:var(--bg);border-top:1px solid var(--line)}
+.livros tr.total-geral td{font-weight:700;background:var(--blue);color:#fff;border-bottom:0}
+.livros tr.total-geral td.zero{color:#fff}
 td.zero{color:var(--muted)}
 .tl{text-align:left!important}
 .matrix table{font-size:12px}
@@ -160,6 +163,12 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
       <span class="tl-data" id="tl-data"></span>
     </div>
     <div class="chart" id="grafico"></div>
+  </section>
+
+  <section class="card">
+    <h2>Livros vendidos por série em cada unidade</h2>
+    <p class="sub">Livros didáticos (um kit por aluno). Cada linha é uma série; cada coluna, uma unidade.</p>
+    <div class="matrix"><table id="matriz-livros" class="livros"></table></div>
   </section>
 
   <section class="card">
@@ -247,6 +256,25 @@ function render() {
   const tot = {serie: 'Total', total: total}; for (const u of uni) tot[u.unidade] = u.total;
   for (const r of [...[...ser.values()].sort((a, b) => a.ordem - b.ordem), tot]) {
     const tr = body.insertRow(); if (r === tot) tr.className = 'total';
+    tr.insertCell().textContent = r.serie;
+    for (const n of unids) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
+    tr.insertCell().textContent = fmt(r.total);
+  }
+
+  // livros vendidos por série, com subtotais e total geral
+  const ml = document.getElementById('matriz-livros'); ml.replaceChildren();
+  const grupo = (o) => ((o >= 1 && o <= 4) || (o >= 11 && o <= 15) ? 1 : (o >= 16 && o <= 19) || o >= 21 ? 2 : 0);
+  const sub1 = {serie: 'Subtotal Maternal I ao 5º ano', tipo: 'sub', total: 0}, sub2 = {serie: 'Subtotal 6º ano em diante', tipo: 'sub', total: 0};
+  const linhasL = [...ser.values()].sort((a, b) => a.ordem - b.ordem);
+  for (const r of linhasL) { const g = grupo(r.ordem); const s = g === 1 ? sub1 : g === 2 ? sub2 : null; if (!s) continue; for (const n of unids) s[n] = (s[n] || 0) + (r[n] || 0); s.total += r.total; }
+  const totL = {serie: 'Total geral', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
+  const headL = ml.createTHead().insertRow();
+  const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
+  thL('Série'); unids.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total');
+  const bodyL = ml.createTBody();
+  const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
+  for (const r of ordemL) {
+    const tr = bodyL.insertRow(); if (r.tipo === 'sub') tr.className = 'sub-row'; if (r.tipo === 'total') tr.className = 'total-geral';
     tr.insertCell().textContent = r.serie;
     for (const n of unids) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
     tr.insertCell().textContent = fmt(r.total);
