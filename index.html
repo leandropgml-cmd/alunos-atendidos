@@ -92,6 +92,8 @@ tr.total td{font-weight:700;border-top:2px solid var(--line)}
 .livros tr.sub-row td.zero,.livros tr.sub-row td.base,.livros tr.sub-row td.pct{color:#0f3f78}
 .livros tr.total-geral td{font-weight:700;background:var(--blue);color:#fff;border-bottom:0;font-size:14px;padding-top:8px;padding-bottom:8px}
 .livros tr.total-geral td.zero,.livros tr.total-geral td.base,.livros tr.total-geral td.pct{color:#fff}
+.ord{margin-bottom:12px}
+.ord .btn{font-size:12px;padding:5px 12px}
 .livros tr.uni-base td{color:var(--muted);font-weight:600;background:var(--bg)}
 .livros tr.uni-pct td{color:var(--blue);font-weight:700;background:#dbe7f5;border-bottom:2px solid var(--blue)}
 td.zero{color:var(--muted)}
@@ -175,6 +177,10 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
   <section class="card">
     <h2>Livros vendidos por série em cada unidade</h2>
     <p class="sub">Livros didáticos (um kit por aluno). Cada linha é uma série; cada coluna, uma unidade.</p>
+    <div class="actions ord">
+      <button type="button" class="btn" data-ord="uni" aria-pressed="false">Unidades: maior → menor aproveitamento</button>
+      <button type="button" class="btn" data-ord="ser" aria-pressed="false">Séries: maior → menor aproveitamento</button>
+    </div>
     <div class="matrix"><table id="matriz-livros" class="livros"></table></div>
     <p class="note">BT Barra da Tijuca · BR Bento Ribeiro · CG Campo Grande · CD Cascadura · FG Freguesia · IG Ilha do Governador · MD Madureira · MC Maricá · NI Nilópolis · NG Nova Iguaçu · RB Recreio · SC Santa Cruz · SP Seropédica · TQ Taquara</p>
   </section>
@@ -195,6 +201,7 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
 const SIGLA = {'Barra da Tijuca':'BT','Bento Ribeiro':'BR','Campo Grande':'CG','Cascadura':'CD','Freguesia':'FG','Ilha do Governador':'IG','Madureira':'MD','Marica':'MC','Nilopolis':'NI','Nova Iguaçu':'NG','Recreio':'RB','Santa Cruz':'SC','Seropedica':'SP','Taquara':'TQ'};
 const fmt = (v) => (+v || 0).toLocaleString('pt-BR');
 const num = (v) => +v || 0;
+const ORD = {uni: false, ser: false};
 let DATA = [], periodo = 'completo', unidadeSel = '';
 
 function linhas() {
@@ -271,7 +278,11 @@ function render() {
   const totL = {serie: 'Total geral', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
   const ORDEM_L = ['BT', 'BR', 'CG', 'CD', 'FG', 'IG', 'MD', 'MC', 'NI', 'NG', 'RB', 'SC', 'SP', 'TQ'];
   const posL = (n) => { const i = ORDEM_L.indexOf(SIGLA[n]); return i < 0 ? 99 : i; };
+  // base de alunos por unidade (T 27) informada em 18/12/2026 (total 9.266)
+  const BASE_U = {'Barra da Tijuca': 216, 'Bento Ribeiro': 971, 'Campo Grande': 685, 'Cascadura': 1215, 'Freguesia': 716, 'Ilha do Governador': 275, 'Madureira': 377, 'Marica': 1285, 'Nilopolis': 1027, 'Nova Iguaçu': 204, 'Recreio': 530, 'Santa Cruz': 917, 'Seropedica': 211, 'Taquara': 637};
+  const totBU = Object.values(BASE_U).reduce((a, b) => a + b, 0);
   const unidsL = [...unids].sort((x, y) => posL(x) - posL(y) || x.localeCompare(y));
+  if (ORD.uni) unidsL.sort((x, y) => ((totL[y] || 0) / (BASE_U[y] || 1)) - ((totL[x] || 0) / (BASE_U[x] || 1)));
   const headL = ml.createTHead().insertRow();
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
   thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total'); thL('Alunos', 'Total de alunos da série (base de 18/12/2026)'); thL('%', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
@@ -283,6 +294,7 @@ function render() {
   const baseDe = (r) => (r === sub1 ? B1 : r === sub2 ? B2 : r === totL ? 9266 : BASE[r.serie]);
   const bodyL = ml.createTBody();
   const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
+  if (ORD.ser) { const pc = (r) => (BASE[r.serie] ? r.total / BASE[r.serie] : -1); const out = []; let bl = []; for (const r of ordemL) { if (!r.tipo) { bl.push(r); continue; } out.push(...bl.sort((a, b) => pc(b) - pc(a)), r); bl = []; } ordemL.splice(0, ordemL.length, ...out, ...bl); }
   for (const r of ordemL) {
     const tr = bodyL.insertRow(); if (r.tipo === 'sub') tr.className = 'sub-row'; if (r.tipo === 'total') tr.className = 'total-geral';
     const c0 = tr.insertCell(); c0.textContent = CURTO[r.serie] || r.serie.replace(' ano', ''); c0.title = r.serie;
@@ -291,9 +303,6 @@ function render() {
     const bc = tr.insertCell(); bc.className = 'base'; bc.textContent = baseDe(r) ? fmt(baseDe(r)) : '–';
     const p = tr.insertCell(); p.className = 'pct'; p.textContent = pctTxt(r.total, baseDe(r));
   }
-  // base de alunos por unidade (T 27) informada em 18/12/2026 (total 9.266)
-  const BASE_U = {'Barra da Tijuca': 216, 'Bento Ribeiro': 971, 'Campo Grande': 685, 'Cascadura': 1215, 'Freguesia': 716, 'Ilha do Governador': 275, 'Madureira': 377, 'Marica': 1285, 'Nilopolis': 1027, 'Nova Iguaçu': 204, 'Recreio': 530, 'Santa Cruz': 917, 'Seropedica': 211, 'Taquara': 637};
-  const totBU = Object.values(BASE_U).reduce((a, b) => a + b, 0);
   const trB = bodyL.insertRow(); trB.className = 'uni-base';
   const b0 = trB.insertCell(); b0.textContent = 'Alunos'; b0.title = 'Total de alunos da unidade (base de 18/12/2026)';
   for (const n of unidsL) trB.insertCell().textContent = BASE_U[n] ? fmt(BASE_U[n]) : '–';
@@ -418,6 +427,7 @@ document.getElementById('tl-play').addEventListener('click', () => {
 });
 document.getElementById('tl-range').addEventListener('input', (e) => { parar(); TL.i = +e.target.value; quadro(false); });
 
+document.querySelectorAll('[data-ord]').forEach((b) => b.addEventListener('click', () => { ORD[b.dataset.ord] = !ORD[b.dataset.ord]; b.setAttribute('aria-pressed', String(ORD[b.dataset.ord])); render(); }));
 document.querySelectorAll('[data-periodo]').forEach((b) => b.addEventListener('click', () => { periodo = b.dataset.periodo; render(); }));
 window.addEventListener('resize', () => DATA.length && render());
 
