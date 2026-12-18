@@ -84,12 +84,14 @@ th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 th{font-size:12px;color:var(--muted);font-weight:600}
 tr.total td{font-weight:700;border-top:2px solid var(--line)}
-.livros tr.sub-row td{font-weight:700;background:var(--bg);border-top:1px solid var(--line)}
-.livros tr.total-geral td{font-weight:700;background:var(--blue);color:#fff;border-bottom:0}
-.livros tr.total-geral td.zero{color:#fff}
-.matrix .livros td.pct,.matrix .livros th:last-child{font-weight:700;color:var(--blue);border-left:1px solid var(--line)}
-.livros tr.total-geral td.pct{color:#fff}
-.matrix .livros td:nth-last-child(2){font-weight:700}
+.matrix .livros th:first-child,.matrix .livros td:first-child{width:1%;white-space:nowrap;padding-right:8px}
+.matrix .livros td:nth-last-child(3){font-weight:700}
+.matrix .livros td.base,.matrix .livros th:nth-last-child(2){color:var(--muted);border-left:1px solid var(--line)}
+.matrix .livros td.pct,.matrix .livros th:last-child{font-weight:700;color:var(--blue)}
+.livros tr.sub-row td{font-weight:700;background:#dbe7f5;color:#0f3f78;border-top:2px solid var(--blue);border-bottom:2px solid var(--blue)}
+.livros tr.sub-row td.zero,.livros tr.sub-row td.base,.livros tr.sub-row td.pct{color:#0f3f78}
+.livros tr.total-geral td{font-weight:700;background:var(--blue);color:#fff;border-bottom:0;font-size:14px;padding-top:8px;padding-bottom:8px}
+.livros tr.total-geral td.zero,.livros tr.total-geral td.base,.livros tr.total-geral td.pct{color:#fff}
 td.zero{color:var(--muted)}
 .tl{text-align:left!important}
 .matrix table{font-size:12px}
@@ -270,7 +272,8 @@ function render() {
   const unidsL = [...unids].sort((x, y) => posL(x) - posL(y) || x.localeCompare(y));
   const headL = ml.createTHead().insertRow();
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
-  thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total'); thL('% atendidos', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
+  thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total'); thL('Alunos', 'Total de alunos da série (base de 18/12/2026)'); thL('%', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
+  const CURTO = {'Maternal I': 'Mat I', 'Maternal II': 'Mat II', '1ª série EM': '1ª EM', '2ª série EM': '2ª EM', '3ª série EM': '3ª EM', 'Série não informada': 'Sem série', 'Subtotal Maternal I ao 5º ano': 'Subtotal Mat I–5º', 'Subtotal 6º ano em diante': 'Subtotal 6º–3ª EM'};
   // base de alunos por série informada em 18/12/2026 (total 9.261)
   const BASE = {'Maternal I': 127, 'Maternal II': 284, 'Pré I': 472, 'Pré II': 487, '1º ano': 578, '2º ano': 614, '3º ano': 600, '4º ano': 761, '5º ano': 749, '6º ano': 802, '7º ano': 903, '8º ano': 770, '9º ano': 681, '1ª série EM': 558, '2ª série EM': 513, '3ª série EM': 362};
   const B1 = 127 + 284 + 472 + 487 + 578 + 614 + 600 + 761 + 749, B2 = 802 + 903 + 770 + 681 + 558 + 513 + 362;
@@ -280,9 +283,10 @@ function render() {
   const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
   for (const r of ordemL) {
     const tr = bodyL.insertRow(); if (r.tipo === 'sub') tr.className = 'sub-row'; if (r.tipo === 'total') tr.className = 'total-geral';
-    tr.insertCell().textContent = r.serie;
+    const c0 = tr.insertCell(); c0.textContent = CURTO[r.serie] || r.serie.replace(' ano', ''); c0.title = r.serie;
     for (const n of unidsL) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
     tr.insertCell().textContent = fmt(r.total);
+    const bc = tr.insertCell(); bc.className = 'base'; bc.textContent = baseDe(r) ? fmt(baseDe(r)) : '–';
     const p = tr.insertCell(); p.className = 'pct'; p.textContent = pctTxt(r.total, baseDe(r));
   }
 
