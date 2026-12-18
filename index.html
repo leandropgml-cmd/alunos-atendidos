@@ -323,7 +323,7 @@ function render() {
   for (const n of unidsL) { const c = trA.insertCell(); const v = ANT[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
   trA.insertCell().textContent = fmt(antTot); trA.insertCell().textContent = fmt(totB26); trA.insertCell().textContent = pctTxt(antTot, totB26);
   const trB2 = bodyL.insertRow(); trB2.className = 'ant-base';
-  const b20 = trB2.insertCell(); b20.textContent = 'Alunos 2025'; b20.title = 'Total de alunos da unidade no ano anterior (T 26)';
+  const b20 = trB2.insertCell(); b20.textContent = 'Alunos 2026'; b20.title = 'Total de alunos da unidade no ano anterior (T 26)';
   for (const n of unidsL) trB2.insertCell().textContent = BASE_26[n] ? fmt(BASE_26[n]) : '–';
   trB2.insertCell().textContent = fmt(totB26); trB2.insertCell().textContent = '–'; trB2.insertCell().textContent = '–';
   const trP2 = bodyL.insertRow(); trP2.className = 'ant-pct';
