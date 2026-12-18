@@ -280,7 +280,7 @@ function render() {
   const BASE = {'Maternal I': 127, 'Maternal II': 284, 'Pré I': 472, 'Pré II': 487, '1º ano': 578, '2º ano': 614, '3º ano': 600, '4º ano': 761, '5º ano': 749, '6º ano': 802, '7º ano': 903, '8º ano': 770, '9º ano': 681, '1ª série EM': 558, '2ª série EM': 513, '3ª série EM': 362};
   const B1 = 127 + 284 + 472 + 487 + 578 + 614 + 600 + 761 + 749, B2 = 802 + 903 + 770 + 681 + 558 + 513 + 362;
   const pctTxt = (n, b) => (b ? `${(Math.round((n / b) * 1000) / 10).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%` : '–');
-  const baseDe = (r) => (r === sub1 ? B1 : r === sub2 ? B2 : r === totL ? B1 + B2 : BASE[r.serie]);
+  const baseDe = (r) => (r === sub1 ? B1 : r === sub2 ? B2 : r === totL ? 9266 : BASE[r.serie]);
   const bodyL = ml.createTBody();
   const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
   for (const r of ordemL) {
