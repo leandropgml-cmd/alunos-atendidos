@@ -95,9 +95,9 @@ tr.total td{font-weight:700;border-top:2px solid var(--line)}
 .ord{margin-bottom:12px}
 .ord .btn{font-size:12px;padding:5px 12px}
 .livros tr.uni-base td{color:var(--muted);font-weight:600;background:var(--bg)}
-.livros tr.ant-total td{font-weight:700;background:#ffe3d9;color:#c0472a;border-top:3px solid #ff7f50}
-.livros tr.ant-base td{font-weight:700;background:#ffe3d9;color:#c0472a}
-.livros tr.ant-pct td{font-weight:700;background:#ffd0c0;color:#c0472a;border-bottom:2px solid #ff7f50}
+.livros tr.ant-total td{font-weight:700;background:#fff1ec;color:#cf6a4c;border-top:10px solid #fff;box-shadow:inset 0 2px 0 #ffa98a}
+.livros tr.ant-base td{font-weight:700;background:#fff1ec;color:#cf6a4c}
+.livros tr.ant-pct td{font-weight:700;background:#ffe2d7;color:#cf6a4c;border-bottom:2px solid #ffa98a}
 .livros tr.uni-pct td{color:var(--blue);font-weight:700;background:#dbe7f5;border-bottom:2px solid var(--blue)}
 td.zero{color:var(--muted)}
 .tl{text-align:left!important}
@@ -287,7 +287,7 @@ function render() {
   if (ORD.uni) unidsL.sort((x, y) => ((totL[y] || 0) / (BASE_U[y] || 1)) - ((totL[x] || 0) / (BASE_U[x] || 1)));
   const headL = ml.createTHead().insertRow();
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
-  thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Total'); thL('Alunos', 'Total de alunos da série (base de 18/12/2026)'); thL('%', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
+  thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Vendidos'); thL('Alunos', 'Total de alunos da série (base de 18/12/2026)'); thL('%', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
   const CURTO = {'Maternal I': 'Mat I', 'Maternal II': 'Mat II', '1ª série EM': '1ª EM', '2ª série EM': '2ª EM', '3ª série EM': '3ª EM', 'Série não informada': 'Sem série', 'Subtotal Maternal I ao 5º ano': 'Subtotal Mat I–5º', 'Subtotal 6º ano em diante': 'Subtotal 6º–3ª EM'};
   // base de alunos por série informada em 18/12/2026 (total 9.261)
   const BASE = {'Maternal I': 127, 'Maternal II': 284, 'Pré I': 472, 'Pré II': 487, '1º ano': 578, '2º ano': 614, '3º ano': 600, '4º ano': 761, '5º ano': 749, '6º ano': 802, '7º ano': 903, '8º ano': 770, '9º ano': 681, '1ª série EM': 558, '2ª série EM': 513, '3ª série EM': 362};
@@ -319,7 +319,7 @@ function render() {
   const antTot = Object.values(ANT).reduce((a, b) => a + b, 0);
   const perAnt = ANT_DE ? `de ${dataBR(ANT_DE)} a ${dataBR(ANT_ATE)}` : 'do ano anterior';
   const trA = bodyL.insertRow(); trA.className = 'ant-total';
-  const a0 = trA.insertCell(); a0.textContent = 'Total 2025'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
+  const a0 = trA.insertCell(); a0.textContent = 'Vendidos 2025'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
   for (const n of unidsL) { const c = trA.insertCell(); const v = ANT[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
   trA.insertCell().textContent = fmt(antTot); trA.insertCell().textContent = fmt(totB26); trA.insertCell().textContent = pctTxt(antTot, totB26);
   const trB2 = bodyL.insertRow(); trB2.className = 'ant-base';
