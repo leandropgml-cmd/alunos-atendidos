@@ -310,7 +310,7 @@ function render() {
   for (const n of unidsL) trB.insertCell().textContent = BASE_U[n] ? fmt(BASE_U[n]) : '–';
   trB.insertCell().textContent = fmt(totBU); trB.insertCell().textContent = '–'; trB.insertCell().textContent = '–';
   const trP = bodyL.insertRow(); trP.className = 'uni-pct';
-  const p0 = trP.insertCell(); p0.textContent = '%'; p0.title = 'Vendidos ÷ alunos da unidade';
+  const p0 = trP.insertCell(); p0.textContent = '% 2027'; p0.title = 'Vendidos ÷ alunos da unidade';
   for (const n of unidsL) trP.insertCell().textContent = pctTxt(totL[n] || 0, BASE_U[n]);
   trP.insertCell().textContent = pctTxt(totL.total, totBU); trP.insertCell().textContent = '–'; trP.insertCell().textContent = '–';
   // ano anterior: mesmo período, até o mesmo dia + 1 do ano passado
