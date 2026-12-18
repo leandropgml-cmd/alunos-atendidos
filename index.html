@@ -319,7 +319,7 @@ function render() {
   const antTot = Object.values(ANT).reduce((a, b) => a + b, 0);
   const perAnt = ANT_DE ? `de ${dataBR(ANT_DE)} a ${dataBR(ANT_ATE)}` : 'do ano anterior';
   const trA = bodyL.insertRow(); trA.className = 'ant-total';
-  const a0 = trA.insertCell(); a0.textContent = 'Vendidos 2025'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
+  const a0 = trA.insertCell(); a0.textContent = 'Vendidos 2026'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
   for (const n of unidsL) { const c = trA.insertCell(); const v = ANT[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
   trA.insertCell().textContent = fmt(antTot); trA.insertCell().textContent = fmt(totB26); trA.insertCell().textContent = pctTxt(antTot, totB26);
   const trB2 = bodyL.insertRow(); trB2.className = 'ant-base';
