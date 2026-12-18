@@ -182,6 +182,8 @@ select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:
     <div class="actions ord">
       <button type="button" class="btn" data-ord="uni" aria-pressed="false" title="Ordena as unidades do maior para o menor aproveitamento">Melhor Unidade</button>
       <button type="button" class="btn" data-ord="ser" aria-pressed="false" title="Ordena as séries do maior para o menor aproveitamento">Melhor Série</button>
+      <button type="button" class="btn" data-tipo="novos" aria-pressed="false" title="Mostra só os alunos novos (matrícula com 27 no 3º e 4º dígitos)">Novos</button>
+      <button type="button" class="btn" data-tipo="renovados" aria-pressed="false" title="Mostra só os alunos renovados">Renovados</button>
     </div>
     <div class="matrix"><table id="matriz-livros" class="livros"></table></div>
   </section>
@@ -203,7 +205,7 @@ const SIGLA = {'Barra da Tijuca':'BT','Bento Ribeiro':'BR','Campo Grande':'CG','
 const fmt = (v) => (+v || 0).toLocaleString('pt-BR');
 const num = (v) => +v || 0;
 const ORD = {uni: false, ser: false};
-let ANT = {}, ANT_DE = '', ANT_ATE = '';
+let ANT = {}, ANT_N = {}, ANT_DE = '', ANT_ATE = '', TIPO = '';
 let DATA = [], periodo = 'completo', unidadeSel = '';
 
 function linhas() {
@@ -271,7 +273,13 @@ function render() {
     tr.insertCell().textContent = fmt(r.total);
   }
 
-  // livros vendidos por série, com subtotais e total geral
+  // livros vendidos por série, com subtotais e total geral (todos, só novos ou só renovados)
+  {
+  const qL = (r) => { const n = num(periodo === 'hoje' ? r.novos_hoje : r.novos); return TIPO === 'novos' ? n : TIPO === 'renovados' ? r.q - n : r.q; };
+  const rsL = rs.map((r) => ({...r, q: qL(r)})).filter((r) => r.q > 0);
+  const uni = porUnidade(rsL); const total = d3.sum(rsL, (r) => r.q);
+  const ser = new Map();
+  for (const r of rsL) { const s = ser.get(r.serie) || {serie: r.serie, ordem: num(r.ordem_serie), total: 0}; s[r.unidade] = (s[r.unidade] || 0) + r.q; s.total += r.q; ser.set(r.serie, s); }
   const ml = document.getElementById('matriz-livros'); ml.replaceChildren();
   const grupo = (o) => ((o >= 1 && o <= 4) || (o >= 11 && o <= 15) ? 1 : (o >= 16 && o <= 19) || o >= 21 ? 2 : 0);
   const sub1 = {serie: 'Subtotal Maternal I ao 5º ano', tipo: 'sub', total: 0}, sub2 = {serie: 'Subtotal 6º ano em diante', tipo: 'sub', total: 0};
@@ -282,6 +290,8 @@ function render() {
   const posL = (n) => { const i = ORDEM_L.indexOf(SIGLA[n]); return i < 0 ? 99 : i; };
   // base de alunos por unidade (T 27) informada em 18/12/2026 (total 9.266)
   const BASE_U = {'Barra da Tijuca': 216, 'Bento Ribeiro': 971, 'Campo Grande': 685, 'Cascadura': 1216, 'Freguesia': 716, 'Ilha do Governador': 275, 'Madureira': 377, 'Marica': 1285, 'Nilopolis': 1027, 'Nova Iguaçu': 204, 'Recreio': 530, 'Santa Cruz': 917, 'Seropedica': 211, 'Taquara': 637};
+  const N27 = {'Barra da Tijuca': 56, 'Bento Ribeiro': 225, 'Campo Grande': 175, 'Cascadura': 197, 'Freguesia': 145, 'Ilha do Governador': 54, 'Madureira': 69, 'Marica': 362, 'Nilopolis': 240, 'Nova Iguaçu': 204, 'Recreio': 114, 'Santa Cruz': 243, 'Seropedica': 37, 'Taquara': 165};
+  if (TIPO) for (const k of Object.keys(BASE_U)) BASE_U[k] = TIPO === 'novos' ? N27[k] : BASE_U[k] - N27[k];
   const totBU = Object.values(BASE_U).reduce((a, b) => a + b, 0);
   const unidsL = [...unids].sort((x, y) => posL(x) - posL(y) || x.localeCompare(y));
   if (ORD.uni) unidsL.sort((x, y) => ((totL[y] || 0) / (BASE_U[y] || 1)) - ((totL[x] || 0) / (BASE_U[x] || 1)));
@@ -293,7 +303,7 @@ function render() {
   const BASE = {'Maternal I': 127, 'Maternal II': 284, 'Pré I': 472, 'Pré II': 487, '1º ano': 578, '2º ano': 614, '3º ano': 600, '4º ano': 761, '5º ano': 749, '6º ano': 802, '7º ano': 903, '8º ano': 770, '9º ano': 681, '1ª série EM': 558, '2ª série EM': 513, '3ª série EM': 362};
   const B1 = 127 + 284 + 472 + 487 + 578 + 614 + 600 + 761 + 749, B2 = 802 + 903 + 770 + 681 + 558 + 513 + 362;
   const pctTxt = (n, b) => (b ? `${(Math.round((n / b) * 1000) / 10).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%` : '–');
-  const baseDe = (r) => (r === sub1 ? B1 : r === sub2 ? B2 : r === totL ? totBU : BASE[r.serie]);
+  const baseDe = (r) => (r === totL ? totBU : TIPO ? null : r === sub1 ? B1 : r === sub2 ? B2 : BASE[r.serie]);
   const bodyL = ml.createTBody();
   const ordemL = [...linhasL.filter((r) => grupo(r.ordem) === 1), sub1, ...linhasL.filter((r) => grupo(r.ordem) === 2), sub2, ...linhasL.filter((r) => grupo(r.ordem) === 0), totL];
   if (ORD.ser) { const pc = (r) => (BASE[r.serie] ? r.total / BASE[r.serie] : -1); const out = []; let bl = []; for (const r of ordemL) { if (!r.tipo) { bl.push(r); continue; } out.push(...bl.sort((a, b) => pc(b) - pc(a)), r); bl = []; } ordemL.splice(0, ordemL.length, ...out, ...bl); }
@@ -315,12 +325,15 @@ function render() {
   trP.insertCell().textContent = pctTxt(totL.total, totBU); trP.insertCell().textContent = '–'; trP.insertCell().textContent = '–';
   // ano anterior: mesmo período, até o mesmo dia + 1 do ano passado
   const BASE_26 = {'Barra da Tijuca': 211, 'Bento Ribeiro': 847, 'Campo Grande': 681, 'Cascadura': 1184, 'Freguesia': 654, 'Ilha do Governador': 281, 'Madureira': 358, 'Marica': 1035, 'Nilopolis': 970, 'Nova Iguaçu': 0, 'Recreio': 547, 'Santa Cruz': 831, 'Seropedica': 196, 'Taquara': 582};
+  const N26 = {'Barra da Tijuca': 43, 'Bento Ribeiro': 200, 'Campo Grande': 210, 'Cascadura': 239, 'Freguesia': 110, 'Ilha do Governador': 81, 'Madureira': 73, 'Marica': 191, 'Nilopolis': 278, 'Nova Iguaçu': 0, 'Recreio': 162, 'Santa Cruz': 235, 'Seropedica': 52, 'Taquara': 146};
+  if (TIPO) for (const k of Object.keys(BASE_26)) BASE_26[k] = TIPO === 'novos' ? N26[k] : BASE_26[k] - N26[k];
+  const ANTx = {}; for (const k of Object.keys(ANT)) ANTx[k] = TIPO === 'novos' ? (ANT_N[k] || 0) : TIPO === 'renovados' ? ANT[k] - (ANT_N[k] || 0) : ANT[k];
   const totB26 = Object.values(BASE_26).reduce((a, b) => a + b, 0);
-  const antTot = Object.values(ANT).reduce((a, b) => a + b, 0);
+  const antTot = Object.values(ANTx).reduce((a, b) => a + b, 0);
   const perAnt = ANT_DE ? `de ${dataBR(ANT_DE)} a ${dataBR(ANT_ATE)}` : 'do ano anterior';
   const trA = bodyL.insertRow(); trA.className = 'ant-total';
   const a0 = trA.insertCell(); a0.textContent = 'Vendidos 2026'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
-  for (const n of unidsL) { const c = trA.insertCell(); const v = ANT[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
+  for (const n of unidsL) { const c = trA.insertCell(); const v = ANTx[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
   trA.insertCell().textContent = fmt(antTot); trA.insertCell().textContent = fmt(totB26); trA.insertCell().textContent = pctTxt(antTot, totB26);
   const trB2 = bodyL.insertRow(); trB2.className = 'ant-base';
   const b20 = trB2.insertCell(); b20.textContent = 'Alunos 2026'; b20.title = 'Total de alunos da unidade no ano anterior (T 26)';
@@ -328,8 +341,9 @@ function render() {
   trB2.insertCell().textContent = fmt(totB26); trB2.insertCell().textContent = '–'; trB2.insertCell().textContent = '–';
   const trP2 = bodyL.insertRow(); trP2.className = 'ant-pct';
   const p20 = trP2.insertCell(); p20.textContent = '% 2026'; p20.title = 'Vendidos ÷ alunos da unidade no ano anterior (' + perAnt + ')';
-  for (const n of unidsL) trP2.insertCell().textContent = pctTxt(ANT[n] || 0, BASE_26[n]);
+  for (const n of unidsL) trP2.insertCell().textContent = pctTxt(ANTx[n] || 0, BASE_26[n]);
   trP2.insertCell().textContent = pctTxt(antTot, totB26); trP2.insertCell().textContent = '–'; trP2.insertCell().textContent = '–';
+  }
 }
 
 const TL = {frames: [], i: null, timer: null, xmax: 1};
@@ -446,6 +460,7 @@ document.getElementById('tl-play').addEventListener('click', () => {
 });
 document.getElementById('tl-range').addEventListener('input', (e) => { parar(); TL.i = +e.target.value; quadro(false); });
 
+document.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => { TIPO = TIPO === b.dataset.tipo ? '' : b.dataset.tipo; document.querySelectorAll('[data-tipo]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tipo === TIPO))); render(); }));
 document.querySelectorAll('[data-ord]').forEach((b) => b.addEventListener('click', () => { ORD[b.dataset.ord] = !ORD[b.dataset.ord]; b.setAttribute('aria-pressed', String(ORD[b.dataset.ord])); render(); }));
 document.querySelectorAll('[data-periodo]').forEach((b) => b.addEventListener('click', () => { periodo = b.dataset.periodo; render(); }));
 window.addEventListener('resize', () => DATA.length && render());
@@ -457,7 +472,7 @@ Promise.all([
   fetch('permanencia.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => ''),
   fetch('anoanterior.csv?v=' + Date.now()).then((r) => (r.ok ? r.text() : '')).catch(() => '')
 ]).then(([t, td, ti, tp, ta]) => {
-  ANT = {}; for (const r of (ta ? d3.csvParse(ta) : [])) { ANT[r.unidade] = +r.alunos; ANT_DE = r.de; ANT_ATE = r.ate; }
+  ANT = {}; for (const r of (ta ? d3.csvParse(ta) : [])) { ANT[r.unidade] = +r.alunos; ANT_N[r.unidade] = +(r.novos || 0); ANT_DE = r.de; ANT_ATE = r.ate; }
   PERM = tp ? d3.csvParse(tp) : [];
   inconsistencias(ti ? d3.csvParse(ti) : []);
   DATA = d3.csvParse(t);

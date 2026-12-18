@@ -175,14 +175,18 @@ def main():
     except ValueError:
         a2 = hoje.replace(year=hoje.year - 1, day=28) + dt.timedelta(days=1)
     ant = {}
+    cod_ant = f'{(a1.year + 1) % 100:02d}'
+    ant_n = {}
     for r in consulta(a1, a2):
         u = nome_unidade(r[0])
         ant[u] = ant.get(u, 0) + 1
+        if r[1][2:4] == cod_ant:
+            ant_n[u] = ant_n.get(u, 0) + 1
     with open('anoanterior.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['unidade', 'alunos', 'de', 'ate'])
+        w.writerow(['unidade', 'alunos', 'novos', 'de', 'ate'])
         for u in sorted(ant):
-            w.writerow([u, ant[u], a1.isoformat(), a2.isoformat()])
+            w.writerow([u, ant[u], ant_n.get(u, 0), a1.isoformat(), a2.isoformat()])
 
     print(f'{stamp}: {len(todos)} alunos no período, {len(do_dia)} hoje, '
           f'{sum(r[2] for r in diario)} na soma diária')
