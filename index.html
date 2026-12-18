@@ -277,7 +277,7 @@ function render() {
   const sub1 = {serie: 'Subtotal Maternal I ao 5º ano', tipo: 'sub', total: 0}, sub2 = {serie: 'Subtotal 6º ano em diante', tipo: 'sub', total: 0};
   const linhasL = [...ser.values()].sort((a, b) => a.ordem - b.ordem);
   for (const r of linhasL) { const g = grupo(r.ordem); const s = g === 1 ? sub1 : g === 2 ? sub2 : null; if (!s) continue; for (const n of unids) s[n] = (s[n] || 0) + (r[n] || 0); s.total += r.total; }
-  const totL = {serie: 'Total geral', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
+  const totL = {serie: 'Vendidos 2027', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
   const ORDEM_L = ['BT', 'BR', 'CG', 'CD', 'FG', 'IG', 'MD', 'MC', 'NI', 'NG', 'RB', 'SC', 'SP', 'TQ'];
   const posL = (n) => { const i = ORDEM_L.indexOf(SIGLA[n]); return i < 0 ? 99 : i; };
   // base de alunos por unidade (T 27) informada em 18/12/2026 (total 9.266)
