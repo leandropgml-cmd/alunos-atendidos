@@ -168,6 +168,22 @@ def main():
         w.writerow(['data', 'unidade', 'alunos'])
         w.writerows(diario)
 
+    # mesmo período do ano anterior, com um dia a mais no fim
+    a1 = INICIO.replace(year=INICIO.year - 1)
+    try:
+        a2 = hoje.replace(year=hoje.year - 1) + dt.timedelta(days=1)
+    except ValueError:
+        a2 = hoje.replace(year=hoje.year - 1, day=28) + dt.timedelta(days=1)
+    ant = {}
+    for r in consulta(a1, a2):
+        u = nome_unidade(r[0])
+        ant[u] = ant.get(u, 0) + 1
+    with open('anoanterior.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['unidade', 'alunos', 'de', 'ate'])
+        for u in sorted(ant):
+            w.writerow([u, ant[u], a1.isoformat(), a2.isoformat()])
+
     print(f'{stamp}: {len(todos)} alunos no período, {len(do_dia)} hoje, '
           f'{sum(r[2] for r in diario)} na soma diária')
 
