@@ -306,7 +306,7 @@ function render() {
     const p = tr.insertCell(); p.className = 'pct'; p.textContent = pctTxt(r.total, baseDe(r));
   }
   const trB = bodyL.insertRow(); trB.className = 'uni-base';
-  const b0 = trB.insertCell(); b0.textContent = 'Alunos'; b0.title = 'Total de alunos da unidade (base de 18/12/2026)';
+  const b0 = trB.insertCell(); b0.textContent = 'Alunos 2027'; b0.title = 'Total de alunos da unidade (base de 18/12/2026)';
   for (const n of unidsL) trB.insertCell().textContent = BASE_U[n] ? fmt(BASE_U[n]) : '–';
   trB.insertCell().textContent = fmt(totBU); trB.insertCell().textContent = '–'; trB.insertCell().textContent = '–';
   const trP = bodyL.insertRow(); trP.className = 'uni-pct';
