@@ -93,6 +93,8 @@ tr.total td{font-weight:700;border-top:2px solid var(--line)}
 .livros tr.total-geral td{font-weight:700;background:var(--blue);color:#fff;border-bottom:0;font-size:14px;padding-top:8px;padding-bottom:8px}
 .livros tr.total-geral td.zero,.livros tr.total-geral td.base,.livros tr.total-geral td.pct{color:#fff}
 .ord{margin-bottom:12px}
+.livros td.com-rot{position:relative}
+.livros .mini-rot{position:absolute;top:1px;left:0;right:0;text-align:center;font-size:8px;line-height:1;font-weight:600;letter-spacing:.02em;opacity:.8;pointer-events:none}
 .ord .btn{font-size:12px;padding:5px 12px;background:#e3eefa;border-color:#b9d0ec;color:#1f5fa8}
 .ord .btn:hover{background:#d3e3f6;color:#0f3f78}
 .ord .btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -207,6 +209,8 @@ const SIGLA = {'Barra da Tijuca':'BT','Bento Ribeiro':'BR','Campo Grande':'CG','
 const fmt = (v) => (+v || 0).toLocaleString('pt-BR');
 const num = (v) => +v || 0;
 const ORD = {uni: false, ser: false};
+// rótulo pequeno no alto da célula, sem aumentar a altura da linha
+function miniRot(c, txt, val) { if (val != null) c.textContent = val; const s = document.createElement('span'); s.className = 'mini-rot'; s.textContent = txt; c.classList.add('com-rot'); c.prepend(s); }
 let ANT = {}, ANT_N = {}, ANT_DE = '', ANT_ATE = '', TIPO = '';
 let DATA = [], periodo = 'completo', unidadeSel = '';
 
@@ -317,8 +321,9 @@ function render() {
     const tr = bodyL.insertRow(); if (r.tipo === 'sub') tr.className = 'sub-row'; if (r.tipo === 'total') tr.className = 'total-geral';
     const c0 = tr.insertCell(); c0.textContent = CURTO[r.serie] || r.serie.replace(' ano', ''); c0.title = r.serie;
     for (const n of unidsL) { const c = tr.insertCell(); const v = r[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
-    tr.insertCell().textContent = fmt(r.total);
+    const vc = tr.insertCell(); vc.textContent = fmt(r.total);
     const bc = tr.insertCell(); bc.className = 'base'; bc.textContent = baseDe(r) ? fmt(baseDe(r)) : '–';
+    if (r === totL) { miniRot(vc, 'Vendidos'); miniRot(bc, 'Alunos'); }
     const p = tr.insertCell(); p.className = 'pct'; p.textContent = pctTxt(r.total, baseDe(r));
   }
   const trB = bodyL.insertRow(); trB.className = 'uni-base';
@@ -340,7 +345,7 @@ function render() {
   const trA = bodyL.insertRow(); trA.className = 'ant-total';
   const a0 = trA.insertCell(); a0.textContent = 'Vendidos 2026'; a0.title = 'Kits vendidos no mesmo período do ano anterior (' + perAnt + ')';
   for (const n of unidsL) { const c = trA.insertCell(); const v = ANTx[n] || 0; c.textContent = v ? fmt(v) : '–'; if (!v) c.className = 'zero'; }
-  trA.insertCell().textContent = fmt(antTot); trA.insertCell().textContent = fmt(totB26); trA.insertCell().textContent = pctTxt(antTot, totB26);
+  miniRot(trA.insertCell(), 'Vendidos', fmt(antTot)); miniRot(trA.insertCell(), 'Alunos', fmt(totB26)); trA.insertCell().textContent = pctTxt(antTot, totB26);
   const trB2 = bodyL.insertRow(); trB2.className = 'ant-base';
   const b20 = trB2.insertCell(); b20.textContent = 'Alunos 2026'; b20.title = 'Total de alunos da unidade no ano anterior (T 26)';
   for (const n of unidsL) trB2.insertCell().textContent = BASE_26[n] ? fmt(BASE_26[n]) : '–';
