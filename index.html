@@ -290,9 +290,9 @@ function render() {
   const totL = {serie: 'Vendidos 2027', tipo: 'total', total: total}; for (const u of uni) totL[u.unidade] = u.total;
   const ORDEM_L = ['BT', 'BR', 'CG', 'CD', 'FG', 'IG', 'MD', 'MC', 'NI', 'NG', 'RB', 'SC', 'SP', 'TQ'];
   const posL = (n) => { const i = ORDEM_L.indexOf(SIGLA[n]); return i < 0 ? 99 : i; };
-  // base de alunos por unidade (T 27) informada em 18/12/2026 (total 9.266)
-  const BASE_U = {'Barra da Tijuca': 216, 'Bento Ribeiro': 971, 'Campo Grande': 685, 'Cascadura': 1216, 'Freguesia': 716, 'Ilha do Governador': 275, 'Madureira': 377, 'Marica': 1285, 'Nilopolis': 1027, 'Nova Iguaçu': 204, 'Recreio': 530, 'Santa Cruz': 917, 'Seropedica': 211, 'Taquara': 637};
-  const N27 = {'Barra da Tijuca': 56, 'Bento Ribeiro': 225, 'Campo Grande': 175, 'Cascadura': 197, 'Freguesia': 145, 'Ilha do Governador': 54, 'Madureira': 69, 'Marica': 362, 'Nilopolis': 240, 'Nova Iguaçu': 204, 'Recreio': 114, 'Santa Cruz': 243, 'Seropedica': 37, 'Taquara': 165};
+  // base de alunos por unidade (T 27) informada em 21/12/2026 (total 9.295)
+  const BASE_U = {'Barra da Tijuca': 217, 'Bento Ribeiro': 973, 'Campo Grande': 691, 'Cascadura': 1219, 'Freguesia': 719, 'Ilha do Governador': 276, 'Madureira': 379, 'Marica': 1287, 'Nilopolis': 1029, 'Nova Iguaçu': 204, 'Recreio': 530, 'Santa Cruz': 921, 'Seropedica': 213, 'Taquara': 637};
+  const N27 = {'Barra da Tijuca': 56, 'Bento Ribeiro': 226, 'Campo Grande': 175, 'Cascadura': 198, 'Freguesia': 147, 'Ilha do Governador': 55, 'Madureira': 70, 'Marica': 362, 'Nilopolis': 240, 'Nova Iguaçu': 204, 'Recreio': 115, 'Santa Cruz': 245, 'Seropedica': 37, 'Taquara': 165};
   if (TIPO) for (const k of Object.keys(BASE_U)) BASE_U[k] = TIPO === 'novos' ? N27[k] : BASE_U[k] - N27[k];
   const totBU = Object.values(BASE_U).reduce((a, b) => a + b, 0);
   const unidsL = [...unids].sort((x, y) => posL(x) - posL(y) || x.localeCompare(y));
@@ -322,7 +322,7 @@ function render() {
     const p = tr.insertCell(); p.className = 'pct'; p.textContent = pctTxt(r.total, baseDe(r));
   }
   const trB = bodyL.insertRow(); trB.className = 'uni-base';
-  const b0 = trB.insertCell(); b0.textContent = 'Alunos 2027'; b0.title = 'Total de alunos da unidade (base de 18/12/2026)';
+  const b0 = trB.insertCell(); b0.textContent = 'Alunos 2027'; b0.title = 'Total de alunos da unidade (base de 21/12/2026)';
   for (const n of unidsL) trB.insertCell().textContent = BASE_U[n] ? fmt(BASE_U[n]) : '–';
   trB.insertCell().textContent = fmt(totBU); trB.insertCell().textContent = '–'; trB.insertCell().textContent = '–';
   const trP = bodyL.insertRow(); trP.className = 'uni-pct';
@@ -330,8 +330,8 @@ function render() {
   for (const n of unidsL) trP.insertCell().textContent = pctTxt(totL[n] || 0, BASE_U[n]);
   trP.insertCell().textContent = pctTxt(totL.total, totBU); trP.insertCell().textContent = '–'; trP.insertCell().textContent = '–';
   // ano anterior: mesmo período, até o mesmo dia + 1 do ano passado
-  const BASE_26 = {'Barra da Tijuca': 211, 'Bento Ribeiro': 847, 'Campo Grande': 681, 'Cascadura': 1184, 'Freguesia': 654, 'Ilha do Governador': 281, 'Madureira': 358, 'Marica': 1035, 'Nilopolis': 970, 'Nova Iguaçu': 0, 'Recreio': 547, 'Santa Cruz': 831, 'Seropedica': 196, 'Taquara': 582};
-  const N26 = {'Barra da Tijuca': 43, 'Bento Ribeiro': 200, 'Campo Grande': 210, 'Cascadura': 239, 'Freguesia': 110, 'Ilha do Governador': 81, 'Madureira': 73, 'Marica': 191, 'Nilopolis': 278, 'Nova Iguaçu': 0, 'Recreio': 162, 'Santa Cruz': 235, 'Seropedica': 52, 'Taquara': 146};
+  const BASE_26 = {'Barra da Tijuca': 214, 'Bento Ribeiro': 864, 'Campo Grande': 695, 'Cascadura': 1202, 'Freguesia': 660, 'Ilha do Governador': 291, 'Madureira': 369, 'Marica': 1054, 'Nilopolis': 992, 'Nova Iguaçu': 0, 'Recreio': 566, 'Santa Cruz': 845, 'Seropedica': 200, 'Taquara': 604};
+  const N26 = {'Barra da Tijuca': 44, 'Bento Ribeiro': 205, 'Campo Grande': 214, 'Cascadura': 241, 'Freguesia': 110, 'Ilha do Governador': 82, 'Madureira': 75, 'Marica': 193, 'Nilopolis': 286, 'Nova Iguaçu': 0, 'Recreio': 171, 'Santa Cruz': 236, 'Seropedica': 54, 'Taquara': 148};
   if (TIPO) for (const k of Object.keys(BASE_26)) BASE_26[k] = TIPO === 'novos' ? N26[k] : BASE_26[k] - N26[k];
   const ANTx = {}; for (const k of Object.keys(ANT)) ANTx[k] = TIPO === 'novos' ? (ANT_N[k] || 0) : TIPO === 'renovados' ? ANT[k] - (ANT_N[k] || 0) : ANT[k];
   const totB26 = Object.values(BASE_26).reduce((a, b) => a + b, 0);
