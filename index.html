@@ -305,10 +305,10 @@ function render() {
   const thL = (txt, title) => { const e = document.createElement('th'); e.textContent = txt; if (title) e.title = title; headL.appendChild(e); };
   thL('Série'); unidsL.forEach((n) => thL(SIGLA[n] || n.slice(0, 2).toUpperCase(), n)); thL('Vendidos'); thL('Alunos', 'Total de alunos da série (base de 18/12/2026)'); thL('%', 'Vendidos ÷ total de alunos da série (base de 18/12/2026)');
   const CURTO = {'Maternal I': 'Mat I', 'Maternal II': 'Mat II', '1ª série EM': '1ª EM', '2ª série EM': '2ª EM', '3ª série EM': '3ª EM', 'Série não informada': 'Sem série', 'Subtotal Maternal I ao 5º ano': 'Subtotal Mat I–5º', 'Subtotal 6º ano em diante': 'Subtotal 6º–3ª EM'};
-  // base de alunos por série (T 27) informada em 21/12/2026 (total 9.295)
-  const BASE = {'Maternal I': 129, 'Maternal II': 284, 'Pré I': 473, 'Pré II': 489, '1º ano': 579, '2º ano': 616, '3º ano': 601, '4º ano': 764, '5º ano': 753, '6º ano': 805, '7º ano': 907, '8º ano': 771, '9º ano': 683, '1ª série EM': 561, '2ª série EM': 517, '3ª série EM': 363};
+  // base de alunos por série (T 27) informada em 22/12/2026 (total 9.477)
+  const BASE = {'Maternal I': 134, 'Maternal II': 291, 'Pré I': 477, 'Pré II': 496, '1º ano': 592, '2º ano': 628, '3º ano': 607, '4º ano': 776, '5º ano': 763, '6º ano': 817, '7º ano': 922, '8º ano': 787, '9º ano': 703, '1ª série EM': 575, '2ª série EM': 531, '3ª série EM': 378};
   // alunos novos (N 27) por série; renovados = total − novos
-  const N27S = {'Maternal I': 122, 'Maternal II': 139, 'Pré I': 190, 'Pré II': 124, '1º ano': 182, '2º ano': 126, '3º ano': 143, '4º ano': 214, '5º ano': 191, '6º ano': 218, '7º ano': 193, '8º ano': 114, '9º ano': 96, '1ª série EM': 143, '2ª série EM': 69, '3ª série EM': 31};
+  const N27S = {'Maternal I': 127, 'Maternal II': 141, 'Pré I': 190, 'Pré II': 126, '1º ano': 184, '2º ano': 127, '3º ano': 144, '4º ano': 215, '5º ano': 189, '6º ano': 222, '7º ano': 196, '8º ano': 117, '9º ano': 99, '1ª série EM': 145, '2ª série EM': 69, '3ª série EM': 32};
   if (TIPO) for (const k of Object.keys(BASE)) BASE[k] = TIPO === 'novos' ? N27S[k] : BASE[k] - N27S[k];
   const G1 = ['Maternal I', 'Maternal II', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano'];
   const B1 = G1.reduce((a, k) => a + BASE[k], 0), B2 = Object.keys(BASE).filter((k) => !G1.includes(k)).reduce((a, k) => a + BASE[k], 0);
